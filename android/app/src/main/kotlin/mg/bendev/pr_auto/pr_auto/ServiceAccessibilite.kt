@@ -24,7 +24,6 @@ data class Element(
     val idVue: String,
     val zone: Rect
 ) {
-    // Hors du constructeur : ne compte pas dans les comparaisons
     var noeud: AccessibilityNodeInfo? = null
 
     fun decrire() = "$type : $libelle [${zone.centerX()}, ${zone.centerY()}]"
@@ -90,9 +89,13 @@ class ServiceAccessibilite : AccessibilityService() {
             return true
         }
 
-        fun definirBoucle(active: Boolean) {
-            instance?.boucleInfinie = active
-        }   
+        fun lancerSequenceAutomatisee() {
+            instance?.lancerSeqAuto()
+        }
+
+        fun arreterSequenceAutomatisee() {
+            instance?.arreterSeqAuto()
+        }           
     }
 
     private val minuteur = Handler(Looper.getMainLooper())
@@ -103,42 +106,136 @@ class ServiceAccessibilite : AccessibilityService() {
     private var indexCible = -1
     private var signaturesCibles = setOf<String>()
 
-    // Mettre à true pour voir dans logcat (pr_diag) tout ce qu'Android expose
     private val diagnostic = false
 
-    // Regroupe les rafales d'événements : au plus une analyse toutes les 500 ms
     private val analyse = Runnable {
         analysePlanifiee = false
         if (surveillanceActive) comparerEcran()
     }
 
     // ===================== RÉGLAGES DE VITESSE =====================
-    // En millisecondes (1000 = 1 seconde). Le « L » veut dire « Long »,
-    // le type de nombre qu'Android attend pour les durées.
-    private val pauseApresAppui = 300L      // repos après un appui
-    private val intervalleRecherche = 300L  // écart entre deux recherches
-    private val pauseChargement = 400L      // après « ouvrir » ou « actualiser »
-    private val delaiAbsent = 1500L         // avant ?, ! ou « sinon »
-    private val delaiMaximum = 15000L       // avant d'abandonner
-    private val pauseRetour = 1200L         // entre deux essais de retour
-    private val graceChargement = 5000L     // temps laissé à une page pour charger
-    private val maxRetours = 30             // retours @ autorisés par passage
+    private val pauseApresAppui = 300L
+    private val intervalleRecherche = 300L
+    private val pauseChargement = 400L
+    private val delaiAbsent = 1500L
+    private val delaiMaximum = 15000L
+    private val pauseRetour = 1200L
+    private val graceChargement = 5000L
+    private val maxRetours = 30
 
     // ===================== MÉMOIRE DE LA SÉQUENCE =====================
-    private var etapes = listOf<String>()   // les lignes à exécuter
-    private var numero = 0                  // ligne en cours (0 = première)
-    private var essais = 0                  // recherches faites sur cette ligne
-    private var actualisations = 0          // actualisations faites par « ! »
-    private var retours = 0                 // retours vers un repère @
-    private val historique = mutableListOf<String>() // applications visitées
-    private var cibleRetour = ""            // application visée par « retour »
-    private var pasAbsentAvant = 0L         // avant cette heure, rien n'est « absent »
-    private var boucleInfinie = true        // true = tourne en boucle
-
-    // « executeur » est la tâche que le minuteur relance : elle appelle avancer()
+    private var etapes = listOf<String>()
+    private var numero = 0
+    private var essais = 0
+    private var actualisations = 0
+    private var retours = 0
+    private val historique = mutableListOf<String>()
+    private var cibleRetour = ""
+    private var pasAbsentAvant = 0L
+    private var boucleInfinie = true
     private val executeur = Runnable { avancer() }
 
-    // Appelé par le bouton « Lancer »
+    // ===================== SÉQUENCE AUTOMATISÉE =====================
+    private var seqAuto: SequenceAutomatisee? = null
+
+    fun lancerSeqAuto() {
+        arreterSeqAuto()
+        seqAuto = SequenceAutomatisee(this)
+        seqAuto?.lancer()
+    }
+
+    fun arreterSeqAuto() {
+        seqAuto?.arreter()
+        seqAuto = null
+    }
+
+    // Méthodes publiques pour la séquence automatisée
+    fun ouvrirLienDirect(lien: String) {
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(lien))
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        intent.setPackage("com.brave.browser")
+        startActivity(intent)
+    }
+
+    fun chercherExterne(nom: String, repere: String): List<Element> {
+        return chercher(nom, repere)
+    }
+
+    fun chercherParPrefixe(prefixe: String): List<Element> {
+        val voulu = normaliser(prefixe)
+        if (voulu.isEmpty()) return emptyList()
+        val tous = lireEcran().second
+        return tous
+            .filter { normaliser(it.libelle).startsWith(voulu, ignoreCase = true) }
+            .sortedWith(
+                compareBy<Element>({ it.zone.centerY() }, { it.zone.centerX() })
+            )
+    }
+
+    fun cliquerExterne(element: Element): Boolean {
+        return cliquer(element)
+    }
+
+    fun actualiserExterne() {
+        actualiser()
+    }
+
+    fun paquetActuelExterne(): String {
+        return paquetDuDessus()
+    }  
+
+    fun lireEcranExterne(): Pair<String, List<Element>> {
+        return lireEcran()
+    }
+
+    fun normaliserExterne(texte: String): String {
+        return normaliser(texte)
+    }
+
+    fun performGlobalActionBack() {
+        performGlobalAction(GLOBAL_ACTION_BACK)
+    }
+
+    fun texteVisibleExterne(texte: String): Boolean {
+        if (Build.VERSION.SDK_INT >= 33) clearCache()
+        val racine = windows
+            .filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }
+            .maxByOrNull { it.layer }?.root ?: return false
+        racine.refresh()
+        return texteVisible(racine, texte, 0)
+    }
+
+    fun ouvrirBraveDirect() {
+        val intent = packageManager.getLaunchIntentForPackage("com.brave.browser")
+        if (intent != null) {
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+            startActivity(intent)
+            journaliser("Retour direct sur Brave")
+        } else {
+            performGlobalAction(GLOBAL_ACTION_BACK)
+        }
+    }   
+
+    /**
+     * Lit TOUS les textes visibles sur l'écran (pas seulement les boutons cliquables).
+     * Utile pour vérifier le titre d'un popup, une alerte, etc.
+    */
+    fun lireTousTextesExterne(): List<String> {
+        if (Build.VERSION.SDK_INT >= 33) clearCache()
+        val resultats = mutableListOf<String>()
+        for (fenetre in windows.sortedByDescending { it.layer }) {
+            if (fenetre.type != AccessibilityWindowInfo.TYPE_APPLICATION) continue
+            if (Build.VERSION.SDK_INT >= 26 && fenetre.isInPictureInPictureMode) continue
+            val racine = fenetre.root ?: continue
+            racine.refresh()
+            collecterTextes(racine, 0, resultats)
+            break
+        }
+        return resultats
+    }
+
+
+    // ===================== SÉQUENCE MANUELLE =====================
     private fun lancer() {
         minuteur.removeCallbacks(executeur)
         if (sequence.isEmpty()) {
@@ -152,18 +249,29 @@ class ServiceAccessibilite : AccessibilityService() {
         actualisations = 0
         historique.clear()
         noterApplication()
-        journaliser("Boucle active : les étapes se répéteront indéfiniment")
         minuteur.post(executeur)
-    }   
+    }
 
-    // Appelé par « Stop » ou en cas de problème
     private fun arreter(raison: String) {
-        minuteur.removeCallbacks(executeur) // plus rien n'est programmé
+        minuteur.removeCallbacks(executeur)
         etapes = emptyList()
         journaliser(raison)
     }
 
-    // LE CŒUR : traite UNE ligne, puis programme la suite avec le minuteur
+    private fun collecterTextes(noeud: AccessibilityNodeInfo, profondeur: Int, resultats: MutableList<String>) {
+        if (profondeur > 60) return
+        if (noeud.isVisibleToUser) {
+            val texte = noeud.text?.toString()?.takeIf { it.isNotBlank() }
+            if (texte != null) resultats.add(normaliser(texte))
+            val desc = noeud.contentDescription?.toString()?.takeIf { it.isNotBlank() }
+            if (desc != null) resultats.add(normaliser(desc))
+        }
+        for (i in 0 until noeud.childCount) {
+            val enfant = noeud.getChild(i) ?: continue
+            collecterTextes(enfant, profondeur + 1, resultats)
+        }
+    }
+
     private fun avancer() {
         if (numero >= etapes.size) {
             if (boucleInfinie) {
@@ -173,7 +281,7 @@ class ServiceAccessibilite : AccessibilityService() {
                 retours = 0
                 historique.clear()
                 noterApplication()
-                journaliser("☀️ Nouveau tour — retour à l'étape 1")
+                journaliser("Nouveau tour — retour à l'étape 1")
                 minuteur.postDelayed(executeur, pauseChargement)
                 return
             } else {
@@ -181,38 +289,28 @@ class ServiceAccessibilite : AccessibilityService() {
                 return
             }
         }
+
         val etape = etapes[numero]
         noterApplication()
 
-        // --- Repère @ : rien à faire, ligne suivante ---
         if (etape.startsWith("@")) {
             suivante(0)
-
-        // --- « retour » ou « retour brave » ---
         } else if (etape.substringBefore(" ").lowercase() in
             listOf("retour", "revenir")
         ) {
             revenir(etape.substringAfter(" ", "").trim())
-
-        // --- Actualiser la page ---
         } else if (etape.equals("actualiser", ignoreCase = true)) {
             actualiser()
             suivante(pauseChargement)
-
-        // --- Ouvrir un lien ---
         } else if (etape.startsWith("ouvrir ", ignoreCase = true)) {
             ouvrirLien(etape.substring(7).trim())
-
-        // --- Vérifier qu'un texte est affiché ---
         } else if (etape.startsWith("vérifier ", ignoreCase = true) ||
             etape.startsWith("verifier ", ignoreCase = true)
         ) {
             val voulu = etape.substringAfter(" ").trim()
-            // Prend la fenêtre d'application la plus haute
             val racine = windows
                 .filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }
                 .maxByOrNull { it.layer }?.root
-            // Oublie l'ancien contenu pour lire l'écran actuel
             if (Build.VERSION.SDK_INT >= 33) clearCache()
             racine?.refresh()
             if (racine != null && texteVisible(racine, voulu, 0)) {
@@ -221,8 +319,6 @@ class ServiceAccessibilite : AccessibilityService() {
             } else {
                 patienter()
             }
-
-        // --- Attendre qu'une application soit ouverte ---
         } else if (etape.startsWith("attendre ", ignoreCase = true)) {
             val mot = etape.substring(9).trim()
             if (paquetDuDessus().contains(mot, ignoreCase = true)) {
@@ -230,10 +326,7 @@ class ServiceAccessibilite : AccessibilityService() {
             } else {
                 patienter()
             }
-
-        // --- Sinon, la ligne est le nom d'un bouton ou d'un lien ---
         } else {
-            // Découpe « Nom < Repère? sinon action, @r » en morceaux
             val principal = etape.substringBefore(" sinon ").trim()
             val secours = etape.substringAfter(" sinon ", "").trim()
             val facultatif = principal.endsWith("?")
@@ -242,10 +335,7 @@ class ServiceAccessibilite : AccessibilityService() {
             val nom = corps.substringBefore("<").trim()
             val repere = corps.substringAfter("<", "").trim()
 
-            // Cherche le bouton à l'écran
             val trouves = chercher(nom, repere)
-            // Vrai quand on a assez attendu pour le déclarer absent
-            // Il faut aussi que le délai de chargement soit passé
             val absent = trouves.isEmpty() &&
                 essais >= delaiAbsent / intervalleRecherche &&
                 SystemClock.uptimeMillis() >= pasAbsentAvant
@@ -255,16 +345,11 @@ class ServiceAccessibilite : AccessibilityService() {
             }
 
             when {
-                // Absent, avec « sinon » : on fait l'action de secours
                 absent && secours.isNotEmpty() -> appliquerSecours(secours)
-
-                // Absent, avec « ? » : on passe à la ligne suivante
                 absent && facultatif -> {
                     journaliser("Ignoré : $nom")
                     suivante(intervalleRecherche)
                 }
-
-                // Absent, avec « ! » : on actualise, 3 fois au plus
                 absent && reessayer -> {
                     if (actualisations < 3) {
                         actualisations++
@@ -275,26 +360,18 @@ class ServiceAccessibilite : AccessibilityService() {
                         arreter("Arrêt : « $nom » toujours indisponible")
                     }
                 }
-
-                // Pas encore là : on réessaie un peu plus tard
                 trouves.isEmpty() -> patienter()
-
-                // Plusieurs boutons du même nom : on ne devine pas
                 trouves.size > 1 ->
                     arreter("Arrêt : plusieurs « $nom », précisez un repère")
-
-                // Un seul : on appuie, puis on passe à la suite
                 cliquer(trouves[0]) -> {
                     journaliser("Étape ${numero + 1} : $nom")
                     suivante(pauseApresAppui)
                 }
-
                 else -> arreter("Arrêt : appui impossible sur « $nom »")
             }
         }
     }
 
-    // Forme : « actualiser, @debut » ou « Autre bouton, @debut »
     private fun appliquerSecours(secours: String) {
         val action = secours.substringBefore(",").trim()
         val repere = secours.substringAfter("@", "").trim()
@@ -318,7 +395,6 @@ class ServiceAccessibilite : AccessibilityService() {
             return
         }
         val index = etapes.indexOfFirst { it.equals("@$repere", ignoreCase = true) }
-        // Le retour reste sur la même page : jamais avant un « ouvrir »
         if (index < 0 || index > numero ||
             etapes.subList(index, numero).any {
                 it.startsWith("ouvrir ", ignoreCase = true) ||
@@ -339,7 +415,6 @@ class ServiceAccessibilite : AccessibilityService() {
         minuteur.postDelayed(executeur, delai)
     }
 
-    // Tire la page vers le bas, à droite pour éviter la fenêtre flottante
     private fun actualiser() {
         pasAbsentAvant = SystemClock.uptimeMillis() + graceChargement
         val ecran = resources.displayMetrics
@@ -355,7 +430,6 @@ class ServiceAccessibilite : AccessibilityService() {
         journaliser("Actualisation de la page")
     }
 
-    // Cherche le texte exact, même sur un bouton devenu désactivé
     private fun texteVisible(
         noeud: AccessibilityNodeInfo,
         voulu: String,
@@ -373,7 +447,6 @@ class ServiceAccessibilite : AccessibilityService() {
         return false
     }
 
-    // « ouvrir lien », « ouvrir brave lien » ou « ouvrir chrome lien »
     private fun ouvrirLien(argument: String) {
         val mots = argument.split(" ").filter { it.isNotEmpty() }
         var lien = mots.last()
@@ -388,7 +461,6 @@ class ServiceAccessibilite : AccessibilityService() {
             }
         }
         try {
-            // La page va charger : on lui laisse du temps
             pasAbsentAvant = SystemClock.uptimeMillis() + graceChargement
             startActivity(intent)
             journaliser("Étape ${numero + 1} : ouverture de $lien")
@@ -398,7 +470,6 @@ class ServiceAccessibilite : AccessibilityService() {
         }
     }
 
-    // « Nom » : nom exact. « Début* » : le premier, en partant du haut
     private fun chercher(nom: String, repere: String): List<Element> {
         val parDebut = nom.endsWith("*")
         val voulu = nom.removeSuffix("*").trim()
@@ -411,7 +482,6 @@ class ServiceAccessibilite : AccessibilityService() {
             if (parDebut) {
                 vu.startsWith(cherche, ignoreCase = true)
             } else {
-                // Les noms affichés sont coupés à partir de 40 caractères
                 vu.equals(cherche, ignoreCase = true) ||
                     (it.libelle.length >= 40 &&
                         cherche.startsWith(vu, ignoreCase = true))
@@ -440,25 +510,20 @@ class ServiceAccessibilite : AccessibilityService() {
         return true
     }
 
-    // Remplace les espaces insécables et les retours à la ligne par un espace
     private fun normaliser(texte: String): String {
         return texte.replace(Regex("[\\s\\u00A0\\u202F]+"), " ").trim()
     }
 
-    // Aide au dépannage : liste ce que le service voit à cet instant
     private fun montrerElementsVus(nom: String) {
         val (application, elements) = lireEcran()
         journaliser("« $nom » absent. Vu dans $application :")
         elements.forEach { journaliser("  " + it.decrire()) }
     }
 
-    // Passe à la ligne suivante après « delai » millisecondes
     private fun suivante(delai: Long) {
         numero++
         essais = 0
         actualisations = 0
-        // Avant un « retour », on laisse au moins 2 s à l'autre application
-        // pour s'ouvrir, sinon on reviendrait au mauvais endroit
         val retourEnsuite = etapes.getOrNull(numero)
             ?.substringBefore(" ")?.lowercase() in listOf("retour", "revenir")
         minuteur.postDelayed(
@@ -467,7 +532,6 @@ class ServiceAccessibilite : AccessibilityService() {
         )
     }
 
-    // La cible n'est pas là : on relance la même ligne un peu plus tard
     private fun patienter() {
         essais++
         if (essais > delaiMaximum / intervalleRecherche) {
@@ -478,7 +542,6 @@ class ServiceAccessibilite : AccessibilityService() {
         }
     }
 
-    // Donne seulement l'application du dessus, sans lire tous les boutons
     private fun paquetDuDessus(): String {
         return windows
             .filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }
@@ -486,15 +549,13 @@ class ServiceAccessibilite : AccessibilityService() {
             ?.root?.packageName?.toString() ?: ""
     }
 
-    // Retient l'ordre dans lequel les applications ont été ouvertes
     private fun noterApplication() {
         val paquet = paquetDuDessus()
         if (paquet.isEmpty()) return
         val index = historique.indexOf(paquet)
         if (index < 0) {
-            historique.add(paquet)  // nouvelle application
+            historique.add(paquet)
         } else {
-            // On est revenu en arrière : on efface ce qui venait après
             while (historique.size > index + 1) {
                 historique.removeAt(historique.lastIndex)
             }
@@ -502,7 +563,6 @@ class ServiceAccessibilite : AccessibilityService() {
     }
 
     private fun revenir(mot: String) {
-        // La destination est choisie une seule fois, au premier essai
         if (essais == 0) {
             cibleRetour = if (mot.isEmpty()) {
                 historique.getOrNull(historique.size - 2) ?: ""
@@ -517,7 +577,6 @@ class ServiceAccessibilite : AccessibilityService() {
         if (paquetDuDessus() == cibleRetour) {
             journaliser("Retour : $cibleRetour")
             pasAbsentAvant = SystemClock.uptimeMillis() + graceChargement
-            // La page revient à l'écran : on lui laisse le temps
             suivante(pauseChargement)
             return
         }
@@ -545,7 +604,6 @@ class ServiceAccessibilite : AccessibilityService() {
 
     override fun onAccessibilityEvent(evenement: AccessibilityEvent?) {
         if (!surveillanceActive || evenement == null) return
-        // Ignore notre propre journal, sinon il se déclencherait lui-même
         if (evenement.packageName?.toString() == packageName) return
 
         if (evenement.eventType == AccessibilityEvent.TYPE_VIEW_CLICKED) {
@@ -557,12 +615,13 @@ class ServiceAccessibilite : AccessibilityService() {
         }
     }
 
-    override fun onInterrupt() {
-    }
+    override fun onInterrupt() {}
 
     override fun onDestroy() {
         minuteur.removeCallbacks(analyse)
         minuteur.removeCallbacks(executeur)
+        seqAuto?.arreter()
+        seqAuto = null
         if (instance == this) instance = null
         super.onDestroy()
     }
@@ -572,20 +631,16 @@ class ServiceAccessibilite : AccessibilityService() {
         FenetreFlottanteService.ajouterLog(message)
     }
 
-    // Lit uniquement la fenêtre d'application située au-dessus des autres
     private fun lireEcran(): Pair<String, List<Element>> {
-        // Android 13+ : on oublie l'ancien contenu gardé en mémoire
         if (Build.VERSION.SDK_INT >= 33) clearCache()
 
         for (fenetre in windows.sortedByDescending { it.layer }) {
-            // Écarte bulles, superpositions, clavier et barres système
             if (fenetre.type != AccessibilityWindowInfo.TYPE_APPLICATION) continue
-            // Écarte la mini-vidéo flottante
             if (Build.VERSION.SDK_INT >= 26 &&
                 fenetre.isInPictureInPictureMode
             ) continue
             val racine = fenetre.root ?: continue
-            racine.refresh() // demande le contenu à jour
+            racine.refresh()
 
             val trouves = mutableListOf<Element>()
             explorer(racine, 0, trouves)
@@ -612,7 +667,6 @@ class ServiceAccessibilite : AccessibilityService() {
                     "nom=$nom id=$idVue $zone")
             }
 
-            // Liens placés à l'intérieur d'un texte
             val texte = noeud.text
             if (texte is Spanned && !noeud.isEditable) {
                 texte.getSpans(0, texte.length, ClickableSpan::class.java)
@@ -646,7 +700,6 @@ class ServiceAccessibilite : AccessibilityService() {
         }
     }
 
-    // Bouton personnalisé : cliquable, peu haut et avec un nom court
     private fun ressembleAUnBouton(
         noeud: AccessibilityNodeInfo,
         zone: Rect
@@ -664,7 +717,6 @@ class ServiceAccessibilite : AccessibilityService() {
     }
 
     private fun typeDe(noeud: AccessibilityNodeInfo): String {
-        // Rôle web fourni par Chrome et les WebView
         val role = noeud.extras
             .getCharSequence("AccessibilityNodeInfo.chromeRole")?.toString()
         val classe = noeud.className?.toString() ?: ""
@@ -680,7 +732,6 @@ class ServiceAccessibilite : AccessibilityService() {
     }
 
     private fun texteDirect(noeud: AccessibilityNodeInfo): String? {
-        // Pour un champ de saisie, on ne lit jamais ce qui a été tapé
         val texte = if (noeud.isEditable) {
             if (Build.VERSION.SDK_INT >= 26) noeud.hintText else null
         } else {
@@ -690,7 +741,6 @@ class ServiceAccessibilite : AccessibilityService() {
             ?: noeud.contentDescription?.toString()?.takeIf { it.isNotBlank() }
     }
 
-    // Quand le bouton n'a pas de texte, on le cherche dans ses enfants
     private fun textesEnfants(
         noeud: AccessibilityNodeInfo,
         profondeur: Int,
@@ -721,7 +771,6 @@ class ServiceAccessibilite : AccessibilityService() {
 
     private fun signature(e: Element) = "${e.type}|${e.libelle}"
 
-    // Trie de haut en bas puis applique le nom et le voisin demandés
     private fun filtrer(tous: List<Element>): List<Element> {
         val resultat = tous
             .sortedWith(
@@ -738,14 +787,12 @@ class ServiceAccessibilite : AccessibilityService() {
             }
         if (filtreAuDessus.isEmpty()) return resultat
 
-        // Ne garde que ce qui est plus haut que le repère
         val limite = tous
             .filter { it.libelle.equals(filtreAuDessus, ignoreCase = true) }
             .minOfOrNull { it.zone.top }
         if (limite != null) {
             return resultat.filter { it.zone.centerY() < limite }
         }
-        // Repère absent : on n'accepte qu'une cible sans ambiguïté
         return if (resultat.size == 1) resultat else emptyList()
     }
 
@@ -756,7 +803,6 @@ class ServiceAccessibilite : AccessibilityService() {
             journaliser("Aucune cible ne correspond")
             return
         }
-        // La liste a changé : on repart du début
         val signatures = elements.map { signature(it) }.toSet()
         if (signatures != signaturesCibles) {
             signaturesCibles = signatures
@@ -774,10 +820,8 @@ class ServiceAccessibilite : AccessibilityService() {
             journaliser("Choisissez d'abord une cible")
             return
         }
-        // Relit l'écran : on n'appuie que si la cible est toujours là
         val actuelle = lireEcran().second
             .let { filtrer(it) }
-            // Même nom ET même emplacement, pour ne pas viser un homonyme
             .firstOrNull {
                 it.type == voulue.type && it.libelle == voulue.libelle &&
                     it.zone.contains(voulue.zone.centerX(), voulue.zone.centerY())
@@ -799,7 +843,6 @@ class ServiceAccessibilite : AccessibilityService() {
         }
     }
 
-    // Solution de secours : simule un doigt aux coordonnées
     private fun toucher(x: Int, y: Int) {
         val chemin = Path().apply { moveTo(x.toFloat(), y.toFloat()) }
         val geste = GestureDescription.Builder()
@@ -825,7 +868,6 @@ class ServiceAccessibilite : AccessibilityService() {
             return
         }
 
-        // 1. Même type et même nom : inchangé, même après un défilement
         val anciens = precedents.toMutableList()
         val restants = actuels.filter { nouveau ->
             val i = anciens.indexOfFirst {
@@ -835,7 +877,6 @@ class ServiceAccessibilite : AccessibilityService() {
             i < 0
         }
 
-        // 2. Même emplacement mais autre nom : renommé
         for (nouveau in restants) {
             val i = anciens.indexOfFirst {
                 it.type == nouveau.type && it.idVue == nouveau.idVue &&
@@ -850,5 +891,5 @@ class ServiceAccessibilite : AccessibilityService() {
         }
         anciens.forEach { journaliser("Disparu : ${it.libelle}") }
         precedents = actuels
-    }
-}
+    }    
+}   

@@ -1,7 +1,5 @@
-12-26 10:50:28.931 18916 18916 D pr_auto : --- 34 élément(s) : com.brave.browser ---
-12-26 10:50:28.932 18916 18916 D pr_auto : Cliquable : + [888, 165]
-12-26 10:50:28.932 18916 18916 D pr_auto : Cliquable : ▶ [956, 165]
-12-26 10:50:28.932 18916 18916 D pr_auto : Cliquable : ✕ [1024, 165]
+ETAPE 1
+12-26 10:50:28.931 18916 18916 D pr_auto : --- 31 élément(s) : com.brave.browser ---
 12-26 10:50:28.932 18916 18916 D pr_auto : Lien : PR Tâches [161, 334]
 12-26 10:50:28.933 18916 18916 D pr_auto : Lien : $0.45 [569, 334]
 12-26 10:50:28.933 18916 18916 D pr_auto : Lien : Live [722, 334]
@@ -36,11 +34,8 @@
 
 
 
-
-12-26 10:51:17.289 18916 18916 D pr_auto : --- 36 élément(s) : com.brave.browser ---
-12-26 10:51:17.290 18916 18916 D pr_auto : Cliquable : + [888, 165]
-12-26 10:51:17.290 18916 18916 D pr_auto : Cliquable : ▶ [956, 165]
-12-26 10:51:17.291 18916 18916 D pr_auto : Cliquable : ✕ [1024, 165]
+ETAPE 2
+12-26 10:51:17.289 18916 18916 D pr_auto : --- 33 élément(s) : com.brave.browser ---
 12-26 10:51:17.291 18916 18916 D pr_auto : Lien : PR Tâches [161, 334]
 12-26 10:51:17.291 18916 18916 D pr_auto : Lien : $0.45 [569, 334]
 12-26 10:51:17.292 18916 18916 D pr_auto : Lien : Live [722, 334]
@@ -77,11 +72,8 @@
 
 
 
-
-12-26 10:51:28.500 18916 18916 D pr_auto : --- 41 élément(s) : com.brave.browser ---
-12-26 10:51:28.501 18916 18916 D pr_auto : Cliquable : + [888, 165]
-12-26 10:51:28.501 18916 18916 D pr_auto : Cliquable : ▶ [956, 165]
-12-26 10:51:28.501 18916 18916 D pr_auto : Cliquable : ✕ [1024, 165]
+ETAPE 3
+12-26 10:51:28.500 18916 18916 D pr_auto : --- 38 élément(s) : com.brave.browser ---
 12-26 10:51:28.501 18916 18916 D pr_auto : Lien : PR Tâches [161, 334]
 12-26 10:51:28.501 18916 18916 D pr_auto : Lien : $0.45 [569, 334]
 12-26 10:51:28.502 18916 18916 D pr_auto : Lien : Live [722, 334]
@@ -122,12 +114,8 @@
 12-26 10:51:28.510 18916 18916 D pr_auto : Cliquable : Personnaliser et contrôler Brave [977, 2298]
 
 
-
-
-12-26 10:52:06.143 18916 18916 D pr_auto : --- 37 élément(s) : com.instagram.lite ---
-12-26 10:52:06.144 18916 18916 D pr_auto : Cliquable : + [888, 165]
-12-26 10:52:06.144 18916 18916 D pr_auto : Cliquable : ▶ [956, 165]
-12-26 10:52:06.145 18916 18916 D pr_auto : Cliquable : ✕ [1024, 165]
+ETAPE 4
+12-26 10:52:06.143 18916 18916 D pr_auto : --- 34 élément(s) : com.instagram.lite ---
 12-26 10:52:06.145 18916 18916 D pr_auto : Cliquable : ViewGroup [66, 179]
 12-26 10:52:06.145 18916 18916 D pr_auto : Cliquable : ninakoltchitskaia [555, 179]
 12-26 10:52:06.146 18916 18916 D pr_auto : Cliquable : ViewGroup [1029, 179]
@@ -166,11 +154,8 @@
 12-26 10:52:06.153 18916 18916 D pr_auto : Cliquable : ViewGroup [900, 2337]
 
 
-
-12-26 10:52:25.638 18916 18916 D pr_auto : --- 41 élément(s) : com.instagram.lite ---
-12-26 10:52:25.638 18916 18916 D pr_auto : Cliquable : + [888, 165]
-12-26 10:52:25.638 18916 18916 D pr_auto : Cliquable : ▶ [956, 165]
-12-26 10:52:25.639 18916 18916 D pr_auto : Cliquable : ✕ [1024, 165]
+VERIFICATION ETAPE 4
+12-26 10:52:25.638 18916 18916 D pr_auto : --- 38 élément(s) : com.instagram.lite ---
 12-26 10:52:25.639 18916 18916 D pr_auto : Cliquable : ViewGroup [66, 179]
 12-26 10:52:25.639 18916 18916 D pr_auto : Cliquable : ninakoltchitskaia [504, 179]
 12-26 10:52:25.640 18916 18916 D pr_auto : Bouton : Notifications [927, 179]
@@ -214,47 +199,12 @@
 
 
 
-12-26 10:53:43.373 18916 18916 D pr_auto : --- 36 élément(s) : com.brave.browser ---
-12-26 10:53:43.373 18916 18916 D pr_auto : Lien : Mes tâches [1, 264]
-12-26 10:53:43.374 18916 18916 D pr_auto : Lien : Live [1, 264]
-12-26 10:53:43.374 18916 18916 D pr_auto : Bouton : Comment fonctionne cette page [1, 264]
-12-26 10:53:43.374 18916 18916 D pr_auto : Lien : Assistance [1, 264]
-12-26 10:53:43.375 18916 18916 D pr_auto : Case : 0 En cours [1, 264]
-12-26 10:53:43.375 18916 18916 D pr_auto : Case : 28 En vérification [1, 264]
-12-26 10:53:43.375 18916 18916 D pr_auto : Case : 88 Rejetée [1, 264]
-12-26 10:53:43.377 18916 18916 D pr_auto : Case : 6.4K Payée [1, 264]
-12-26 10:53:43.377 18916 18916 D pr_auto : Bouton : Source Tâches du site [1, 264]
-12-26 10:53:43.377 18916 18916 D pr_auto : Bouton : Réseau Tous [1, 264]
-12-26 10:53:43.378 18916 18916 D pr_auto : Bouton : Abonnement sur Instagram @thebombaymom · [1, 264]
-12-26 10:53:43.378 18916 18916 D pr_auto : Bouton : Abonnement sur Instagram @allenchoudhary [1, 264]
-12-26 10:53:43.378 18916 18916 D pr_auto : Bouton : Abonnement sur Instagram @sudigoes · il  [1, 264]
-12-26 10:53:43.379 18916 18916 D pr_auto : Bouton : Abonnement sur Instagram @nojoud_alrumai [1, 264]
-12-26 10:53:43.379 18916 18916 D pr_auto : Bouton : Abonnement sur Instagram @cameonistas ·  [1, 264]
-12-26 10:53:43.379 18916 18916 D pr_auto : Bouton : Abonnement sur Instagram @withcofelt · i [1, 264]
-12-26 10:53:43.379 18916 18916 D pr_auto : Bouton : Abonnement sur Instagram @clarayatesoffi [1, 264]
-12-26 10:53:43.380 18916 18916 D pr_auto : Bouton : Abonnement sur Instagram @ily_jjay · il  [1, 264]
-12-26 10:53:43.380 18916 18916 D pr_auto : Bouton : Abonnement sur Instagram @dragon.pirotec [1, 264]
-12-26 10:53:43.380 18916 18916 D pr_auto : Bouton : Abonnement sur Instagram @mxbczbc · il y [1, 264]
-12-26 10:53:43.381 18916 18916 D pr_auto : Bouton : Page précédente [1, 264]
-12-26 10:53:43.381 18916 18916 D pr_auto : Bouton : Page suivante [1, 264]
-12-26 10:53:43.381 18916 18916 D pr_auto : Lien : Accueil [0, 263]
-12-26 10:53:43.381 18916 18916 D pr_auto : Lien : Tâches [0, 263]
-12-26 10:53:43.382 18916 18916 D pr_auto : Lien : Mes tâches [0, 263]
-12-26 10:53:43.382 18916 18916 D pr_auto : Lien : Solde [0, 263]
-12-26 10:53:43.382 18916 18916 D pr_auto : Lien : Plus [0, 263]
-12-26 10:53:43.383 18916 18916 D pr_auto : Cliquable : + [888, 165]
-12-26 10:53:43.383 18916 18916 D pr_auto : Cliquable : ▶ [956, 165]
-12-26 10:53:43.383 18916 18916 D pr_auto : Cliquable : ✕ [1024, 165]
-12-26 10:53:43.383 18916 18916 D pr_auto : Cliquable : tab_group_ui_container [540, 2288]
-12-26 10:53:43.384 18916 18916 D pr_auto : Bouton : Ouvrir la page d'accueil [102, 2298]
-12-26 10:53:43.384 18916 18916 D pr_auto : Bouton : Ajouter cette page aux favoris [310, 2298]
-12-26 10:53:43.384 18916 18916 D pr_auto : Bouton : Recherche [539, 2298]
-12-26 10:53:43.384 18916 18916 D pr_auto : Bouton : Personnaliser et contrôler Brave [768, 2298]
-12-26 10:53:43.384 18916 18916 D pr_auto : Cliquable : Personnaliser et contrôler Brave [977, 2298]
-12-26 10:54:41.046 18916 18916 D pr_auto : --- 34 élément(s) : com.brave.browser ---
-12-26 10:54:41.046 18916 18916 D pr_auto : Cliquable : + [888, 165]
-12-26 10:54:41.047 18916 18916 D pr_auto : Cliquable : ▶ [956, 165]
-12-26 10:54:41.047 18916 18916 D pr_auto : Cliquable : ✕ [1024, 165]
+ETAPE RETOUR SUR BRAVE -> APPUI VERIFIER MON ABONNEMENT (nomBoutonRetourBrave)
+
+
+
+ETAPE PASSER AU TACHE SUIVANT (nomBoutonFinal)
+12-26 10:54:41.046 18916 18916 D pr_auto : --- 31 élément(s) : com.brave.browser ---
 12-26 10:54:41.048 18916 18916 D pr_auto : Lien : PR Tâches [161, 334]
 12-26 10:54:41.049 18916 18916 D pr_auto : Lien : $0.45 [569, 334]
 12-26 10:54:41.049 18916 18916 D pr_auto : Lien : Live [722, 334]
@@ -289,11 +239,8 @@
 
 
 
-
-12-26 10:55:09.608 18916 18916 D pr_auto : --- 33 élément(s) : com.brave.browser ---
-12-26 10:55:09.608 18916 18916 D pr_auto : Cliquable : + [888, 165]
-12-26 10:55:09.608 18916 18916 D pr_auto : Cliquable : ▶ [956, 165]
-12-26 10:55:09.609 18916 18916 D pr_auto : Cliquable : ✕ [1024, 165]
+ETAPE 2 (APRES APPUI nomBoutonFinal)
+12-26 10:55:09.608 18916 18916 D pr_auto : --- 30 élément(s) : com.brave.browser ---
 12-26 10:55:09.609 18916 18916 D pr_auto : Lien : PR Tâches [161, 334]
 12-26 10:55:09.609 18916 18916 D pr_auto : Lien : $0.45 [569, 334]
 12-26 10:55:09.609 18916 18916 D pr_auto : Lien : Live [722, 334]
@@ -324,3 +271,16 @@
 12-26 10:55:09.617 18916 18916 D pr_auto : Bouton : Recherche [539, 2298]
 12-26 10:55:09.617 18916 18916 D pr_auto : Bouton : Personnaliser et contrôler Brave [768, 2298]
 12-26 10:55:09.617 18916 18916 D pr_auto : Cliquable : Personnaliser et contrôler Brave [977, 2298]
+
+
+BOUTON : 
+    private val lienBrave = "https://pr.social/tasks"
+
+    private val nomBoutonEtape2 = "Abonnement sur Instagram*"
+    private val nomBoutonEtape3 = "Commencer*"
+    private val nomBoutonEtape4Principal = "www.instagram.com/*"
+    private val nomBoutonEtape4Secours = "Tâche suivante*"
+    private val nomBoutonAutreApp = "Suivre"
+    private val nomBoutonVerification = "Suivi(e)"
+    private val nomBoutonRetourBrave = "Vérifier mon abonnement*"
+    private val nomBoutonFinal = "Tâche suivante*"

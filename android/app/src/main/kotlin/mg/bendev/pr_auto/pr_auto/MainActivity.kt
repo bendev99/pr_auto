@@ -1,18 +1,15 @@
 package mg.bendev.pr_auto.pr_auto
 
-import android.util.Log
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
-import android.content.Intent
-import android.net.Uri
-import android.provider.Settings
-
 class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        
 
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
@@ -22,47 +19,25 @@ class MainActivity : FlutterActivity() {
                 "afficherFenetre" -> {
                     if (Settings.canDrawOverlays(this)) {
                         startService(Intent(this, FenetreFlottanteService::class.java))
-                        result.success("Fenêtre flottante affichée")
+                        result.success("Fenêtre affichée")
                     } else {
-                        val intent = Intent(
-                            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                            Uri.parse("package:$packageName")
-                        )
-                        startActivity(intent)
-                        result.success("Permission demandée : active-la, puis reviens")
+                        result.error("NO_OVERLAY", "Permission overlay manquante", null)
                     }
                 }
-                "demanderPermissions" -> {
-                    when {
-                        !Settings.canDrawOverlays(this) -> {
-                            val intent = Intent(
-                                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                                Uri.parse("package:$packageName")
-                            )
-                            startActivity(intent)
-                            result.success("Active l'affichage par-dessus les autres applications, puis reviens appuyer sur le bouton")
-                        }
-                        !accessibiliteActivee() -> {
-                            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-                            result.success("Active pr_auto dans Applications installées, puis reviens")
-                        }
-                        else -> {
-                            result.success("Toutes les permissions sont déjà accordées")
-                        }
-                    }
-                }
-                "definirFiltre" -> {
-                    ServiceAccessibilite.definirFiltre(
-                        call.argument<String>("nom") ?: "",
-                        call.argument<String>("voisin") ?: "",
-                        call.argument<String>("auDessus") ?: ""
+                "demanderOverlay" -> {
+                    val intent = Intent(
+                        Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                        Uri.parse("package:$packageName")
                     )
-                    result.success(null)
+                    startActivity(intent)
+                    result.success("Active la permission, puis reviens")
                 }
-                "definirSequence" -> {
-                    ServiceAccessibilite.definirSequence(
-                        call.argument<String>("etapes") ?: ""
-                    )
+                "demanderAccessibilite" -> {
+                    startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                    result.success("Active pr_auto, puis reviens")
+                }
+                "lancerAuto" -> {
+                    ServiceAccessibilite.lancerSequenceAutomatisee()
                     result.success(null)
                 }
                 "etatPermissions" -> {
@@ -70,12 +45,10 @@ class MainActivity : FlutterActivity() {
                     val accessibilite = accessibiliteActivee()
                     result.success(
                         when {
-                            overlay && accessibilite ->
-                                "Toutes les permissions sont accordées"
-                            !overlay ->
-                                "Permission manquante : affichage par-dessus les autres applications"
-                            else ->
-                                "Permission manquante : service d'accessibilité"
+                            overlay && accessibilite -> "Toutes les permissions sont accordées"
+                            !overlay && !accessibilite -> "Permissions manquantes : overlay + accessibilité"
+                            !overlay -> "Permission manquante : overlay"
+                            else -> "Permission manquante : accessibilité"
                         }
                     )
                 }
@@ -83,6 +56,7 @@ class MainActivity : FlutterActivity() {
             }
         }
     }
+
     private fun accessibiliteActivee(): Boolean {
         val services = Settings.Secure.getString(
             contentResolver,
@@ -90,4 +64,4 @@ class MainActivity : FlutterActivity() {
         ) ?: return false
         return services.split(":").any { it.startsWith("$packageName/") }
     }
-}
+}   
