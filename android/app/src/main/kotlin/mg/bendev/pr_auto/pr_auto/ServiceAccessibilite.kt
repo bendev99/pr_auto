@@ -10,6 +10,7 @@ import android.graphics.Rect
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.text.Spanned
 import android.text.style.ClickableSpan
 import android.util.Log
@@ -88,6 +89,10 @@ class ServiceAccessibilite : AccessibilityService() {
             service.inspecterEcran()
             return true
         }
+
+        fun definirBoucle(active: Boolean) {
+            instance?.boucleInfinie = active
+        }   
     }
 
     private val minuteur = Handler(Looper.getMainLooper())
@@ -112,10 +117,12 @@ class ServiceAccessibilite : AccessibilityService() {
     // le type de nombre qu'Android attend pour les durées.
     private val pauseApresAppui = 300L      // repos après un appui
     private val intervalleRecherche = 300L  // écart entre deux recherches
-    private val pauseChargement = 400L     // après « ouvrir » ou « actualiser »
-    private val delaiAbsent = 450L         // avant ?, ! ou « sinon »
+    private val pauseChargement = 400L      // après « ouvrir » ou « actualiser »
+    private val delaiAbsent = 1500L         // avant ?, ! ou « sinon »
     private val delaiMaximum = 15000L       // avant d'abandonner
     private val pauseRetour = 1200L         // entre deux essais de retour
+    private val graceChargement = 5000L     // temps laissé à une page pour charger
+    private val maxRetours = 30             // retours @ autorisés par passage
 
     // ===================== MÉMOIRE DE LA SÉQUENCE =====================
     private var etapes = listOf<String>()   // les lignes à exécuter
@@ -125,27 +132,29 @@ class ServiceAccessibilite : AccessibilityService() {
     private var retours = 0                 // retours vers un repère @
     private val historique = mutableListOf<String>() // applications visitées
     private var cibleRetour = ""            // application visée par « retour »
+    private var pasAbsentAvant = 0L         // avant cette heure, rien n'est « absent »
+    private var boucleInfinie = true        // true = tourne en boucle
+
     // « executeur » est la tâche que le minuteur relance : elle appelle avancer()
     private val executeur = Runnable { avancer() }
 
     // Appelé par le bouton « Lancer »
     private fun lancer() {
-        // Annule une séquence qui serait encore en cours
         minuteur.removeCallbacks(executeur)
         if (sequence.isEmpty()) {
             journaliser("Aucune étape définie")
             return
         }
-        // Copie la séquence et remet tous les compteurs à zéro
         etapes = sequence
         numero = 0
         retours = 0
         essais = 0
         actualisations = 0
         historique.clear()
-        noterApplication()        // retient l'application de départ
-        minuteur.post(executeur)  // démarre tout de suite
-    }
+        noterApplication()
+        journaliser("Boucle active : les étapes se répéteront indéfiniment")
+        minuteur.post(executeur)
+    }   
 
     // Appelé par « Stop » ou en cas de problème
     private fun arreter(raison: String) {
@@ -157,8 +166,20 @@ class ServiceAccessibilite : AccessibilityService() {
     // LE CŒUR : traite UNE ligne, puis programme la suite avec le minuteur
     private fun avancer() {
         if (numero >= etapes.size) {
-            arreter("Séquence terminée")
-            return
+            if (boucleInfinie) {
+                numero = 0
+                essais = 0
+                actualisations = 0
+                retours = 0
+                historique.clear()
+                noterApplication()
+                journaliser("☀️ Nouveau tour — retour à l'étape 1")
+                minuteur.postDelayed(executeur, pauseChargement)
+                return
+            } else {
+                arreter("Séquence terminée")
+                return
+            }
         }
         val etape = etapes[numero]
         noterApplication()
@@ -224,8 +245,14 @@ class ServiceAccessibilite : AccessibilityService() {
             // Cherche le bouton à l'écran
             val trouves = chercher(nom, repere)
             // Vrai quand on a assez attendu pour le déclarer absent
+            // Il faut aussi que le délai de chargement soit passé
             val absent = trouves.isEmpty() &&
-                essais >= delaiAbsent / intervalleRecherche
+                essais >= delaiAbsent / intervalleRecherche &&
+                SystemClock.uptimeMillis() >= pasAbsentAvant
+
+            if (absent && (secours.isNotEmpty() || facultatif || reessayer)) {
+                montrerElementsVus(nom)
+            }
 
             when {
                 // Absent, avec « sinon » : on fait l'action de secours
@@ -303,10 +330,10 @@ class ServiceAccessibilite : AccessibilityService() {
             return
         }
         retours++
-        // if (retours > 10) {
-        //     arreter("Arrêt : toujours indisponible après 10 essais")
-        //     return
-        // }
+        if (retours > maxRetours) {
+            arreter("Arrêt : toujours indisponible après $maxRetours essais")
+            return
+        }
         numero = index
         essais = 0
         minuteur.postDelayed(executeur, delai)
@@ -314,6 +341,7 @@ class ServiceAccessibilite : AccessibilityService() {
 
     // Tire la page vers le bas, à droite pour éviter la fenêtre flottante
     private fun actualiser() {
+        pasAbsentAvant = SystemClock.uptimeMillis() + graceChargement
         val ecran = resources.displayMetrics
         val x = ecran.widthPixels * 0.85f
         val chemin = Path().apply {
@@ -360,6 +388,8 @@ class ServiceAccessibilite : AccessibilityService() {
             }
         }
         try {
+            // La page va charger : on lui laisse du temps
+            pasAbsentAvant = SystemClock.uptimeMillis() + graceChargement
             startActivity(intent)
             journaliser("Étape ${numero + 1} : ouverture de $lien")
             suivante(pauseChargement)
@@ -375,9 +405,17 @@ class ServiceAccessibilite : AccessibilityService() {
         if (voulu.isEmpty()) return emptyList()
 
         val tous = lireEcran().second
+        val cherche = normaliser(voulu)
         var trouves = tous.filter {
-            if (parDebut) it.libelle.startsWith(voulu, ignoreCase = true)
-            else it.libelle.equals(voulu, ignoreCase = true)
+            val vu = normaliser(it.libelle)
+            if (parDebut) {
+                vu.startsWith(cherche, ignoreCase = true)
+            } else {
+                // Les noms affichés sont coupés à partir de 40 caractères
+                vu.equals(cherche, ignoreCase = true) ||
+                    (it.libelle.length >= 40 &&
+                        cherche.startsWith(vu, ignoreCase = true))
+            }
         }
         val limite = tous
             .filter { it.libelle.equals(repere, ignoreCase = true) }
@@ -402,6 +440,18 @@ class ServiceAccessibilite : AccessibilityService() {
         return true
     }
 
+    // Remplace les espaces insécables et les retours à la ligne par un espace
+    private fun normaliser(texte: String): String {
+        return texte.replace(Regex("[\\s\\u00A0\\u202F]+"), " ").trim()
+    }
+
+    // Aide au dépannage : liste ce que le service voit à cet instant
+    private fun montrerElementsVus(nom: String) {
+        val (application, elements) = lireEcran()
+        journaliser("« $nom » absent. Vu dans $application :")
+        elements.forEach { journaliser("  " + it.decrire()) }
+    }
+
     // Passe à la ligne suivante après « delai » millisecondes
     private fun suivante(delai: Long) {
         numero++
@@ -421,6 +471,7 @@ class ServiceAccessibilite : AccessibilityService() {
     private fun patienter() {
         essais++
         if (essais > delaiMaximum / intervalleRecherche) {
+            montrerElementsVus(etapes[numero])
             arreter("Arrêt : « ${etapes[numero]} » introuvable")
         } else {
             minuteur.postDelayed(executeur, intervalleRecherche)
@@ -465,7 +516,9 @@ class ServiceAccessibilite : AccessibilityService() {
         }
         if (paquetDuDessus() == cibleRetour) {
             journaliser("Retour : $cibleRetour")
-            suivante(pauseApresAppui)
+            pasAbsentAvant = SystemClock.uptimeMillis() + graceChargement
+            // La page revient à l'écran : on lui laisse le temps
+            suivante(pauseChargement)
             return
         }
         essais++
@@ -532,6 +585,7 @@ class ServiceAccessibilite : AccessibilityService() {
                 fenetre.isInPictureInPictureMode
             ) continue
             val racine = fenetre.root ?: continue
+            racine.refresh() // demande le contenu à jour
 
             val trouves = mutableListOf<Element>()
             explorer(racine, 0, trouves)
