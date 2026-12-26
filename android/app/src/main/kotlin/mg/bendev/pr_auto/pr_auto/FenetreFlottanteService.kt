@@ -14,6 +14,7 @@ import android.view.View
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 
 class FenetreFlottanteService : Service() {
@@ -59,6 +60,12 @@ class FenetreFlottanteService : Service() {
         }
         texteLogs = logs
 
+        // Journal défilable, de hauteur fixe
+        val defilement = ScrollView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(560, 400)
+            addView(logs)
+        }
+
         val boutonSurveillance = Button(this).apply {
             text = if (ServiceAccessibilite.surveillanceEstActive())
                 "⏸ Pause" else "▶ Démarrer"
@@ -88,6 +95,38 @@ class FenetreFlottanteService : Service() {
             }
         }
 
+        val boutonCible = Button(this).apply {
+            text = "Cible suivante"
+            backgroundTintList = ColorStateList.valueOf(0xFF7C4DFF.toInt())
+            setTextColor(Color.WHITE)
+            setOnClickListener { ServiceAccessibilite.choisirCibleSuivante() }
+        }
+
+        val boutonAppuyer = Button(this).apply {
+            text = "Appuyer"
+            backgroundTintList = ColorStateList.valueOf(0xFF7C4DFF.toInt())
+            setTextColor(Color.WHITE)
+            setOnClickListener { ServiceAccessibilite.appuyerSurCible() }
+        }
+
+        val rangeeCible = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            addView(boutonCible)
+            addView(boutonAppuyer)
+        }
+
+        val rangeeSequence = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            addView(Button(context).apply {
+                text = "Lancer"
+                setOnClickListener { ServiceAccessibilite.lancerSequence() }
+            })
+            addView(Button(context).apply {
+                text = "Stop"
+                setOnClickListener { ServiceAccessibilite.arreterSequence() }
+            })
+        }
+
         val boutonFermer = Button(this).apply {
             text = "Fermer"
             backgroundTintList = ColorStateList.valueOf(0xFF7C4DFF.toInt())
@@ -107,9 +146,11 @@ class FenetreFlottanteService : Service() {
             background = fond
             setPadding(32, 32, 32, 32)
             addView(titre)
-            addView(logs)
+            addView(defilement)
             addView(boutonSurveillance)
             addView(boutonInspecter)
+            addView(rangeeCible)
+            addView(rangeeSequence)
             addView(boutonFermer)
         }
 
@@ -155,12 +196,15 @@ class FenetreFlottanteService : Service() {
 
     private fun afficherLog(message: String) {
         lignes.add(message)
-        if (lignes.size > 5) {
+        if (lignes.size > 200) {
             lignes.removeAt(0)
         }
         val texteAAfficher = lignes.joinToString("\n")
         texteLogs?.post {
             texteLogs?.text = texteAAfficher
+            // Descend automatiquement sur la dernière ligne
+            val defilement = texteLogs?.parent as? ScrollView
+            defilement?.post { defilement.fullScroll(View.FOCUS_DOWN) }
         }
     }
 

@@ -1,30 +1,28 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:pr_auto/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
+  testWidgets('Affiche l\'écran de configuration', (WidgetTester tester) async {
     await tester.pumpWidget(const MyApp());
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.text('Assistant semi-automatique'), findsOneWidget);
+    expect(find.text('Séquence (une étape par ligne)'), findsOneWidget);
+    expect(find.text('Nom de la cible (ex. Suivre)'), findsOneWidget);
+    expect(find.text('Sur la même ligne que (ex. Message)'), findsOneWidget);
+    expect(find.text('Au-dessus de (ex. Voir tout)'), findsOneWidget);
+    expect(find.text('Afficher la fenêtre flottante'), findsOneWidget);
+    expect(find.text('Autoriser les permissions'), findsOneWidget);
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+  testWidgets('Saisit une séquence dans le premier champ', (WidgetTester tester) async {
+    await tester.pumpWidget(const MyApp());
+
+    final sequenceField = find.byType(TextField).first;
+    await tester.enterText(sequenceField, 'Suivre\nVoir tout');
     await tester.pump();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('Suivre\nVoir tout'), findsOneWidget);
   });
 }

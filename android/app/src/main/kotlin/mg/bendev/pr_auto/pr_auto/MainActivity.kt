@@ -51,6 +51,34 @@ class MainActivity : FlutterActivity() {
                         }
                     }
                 }
+                "definirFiltre" -> {
+                    ServiceAccessibilite.definirFiltre(
+                        call.argument<String>("nom") ?: "",
+                        call.argument<String>("voisin") ?: "",
+                        call.argument<String>("auDessus") ?: ""
+                    )
+                    result.success(null)
+                }
+                "definirSequence" -> {
+                    ServiceAccessibilite.definirSequence(
+                        call.argument<String>("etapes") ?: ""
+                    )
+                    result.success(null)
+                }
+                "etatPermissions" -> {
+                    val overlay = Settings.canDrawOverlays(this)
+                    val accessibilite = accessibiliteActivee()
+                    result.success(
+                        when {
+                            overlay && accessibilite ->
+                                "Toutes les permissions sont accordées"
+                            !overlay ->
+                                "Permission manquante : affichage par-dessus les autres applications"
+                            else ->
+                                "Permission manquante : service d'accessibilité"
+                        }
+                    )
+                }
                 else -> result.notImplemented()
             }
         }
