@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="description_accessibilite">Détecte et signale les éléments à l\'écran et
+        journalise tes appuis manuels, sans effectuer d\'action automatique.</string>
+</resources>
