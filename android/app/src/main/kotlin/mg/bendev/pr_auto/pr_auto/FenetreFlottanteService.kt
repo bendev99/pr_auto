@@ -15,6 +15,9 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class FenetreFlottanteService : Service() {
 
@@ -22,25 +25,39 @@ class FenetreFlottanteService : Service() {
     private var vue: View? = null
     private var texteLogs: TextView? = null
     private var texteCompteur: TextView? = null
-    private var boutonPlayIcon: TextView? = null   
+    private var boutonPlayIcon: TextView? = null
+    private var pastilleStatut: View? = null
     private val lignes = mutableListOf<String>()
+    private val formatHeure = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
 
     companion object {
         private var instance: FenetreFlottanteService? = null
-        fun ajouterLog(message: String) { instance?.afficherLog(message) }
-        
+
+        fun ajouterLog(message: String) {
+            instance?.afficherLog(message)
+        }
+
         fun mettreAJourCompteur(taches: Int, gains: Double) {
             instance?.texteCompteur?.post {
-                instance?.texteCompteur?.text = "Tâches: $taches | \$${"%.4f".format(gains)}"
+                instance?.texteCompteur?.text =
+                    "Tâches: $taches | \$${"%.4f".format(gains)}"
+                instance?.synchroniserEtat()
             }
-        }     
+        }
+
+        fun synchroniserEtatExterne() {
+            instance?.synchroniserEtat()
+        }
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         instance = this
-        if (vue == null) afficherFenetre()
+        if (vue == null) {
+            afficherFenetre()
+            synchroniserEtat()
+        }
         return START_STICKY
     }
 
@@ -49,32 +66,68 @@ class FenetreFlottanteService : Service() {
         val metrics = resources.displayMetrics
         val density = metrics.density
 
-        // ← FIX : réduire la taille
-        val largeur = (metrics.widthPixels / 2).toInt()   // ← garder 1/2 largeur
-        val hauteur = (largeur * 0.7).toInt()             // ← réduire la HAUTEUR (70% de la largeur)   
+        val largeur = (metrics.widthPixels / 2).toInt()
+        val hauteur = (largeur * 0.7).toInt()
 
+        // --- Pastille de statut ---
+        val pastille = View(this).apply {
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(0xFFE53935.toInt())
+            }
+            layoutParams = LinearLayout.LayoutParams(
+                (10 * density).toInt(),
+                (10 * density).toInt()
+            ).apply {
+                gravity = Gravity.CENTER_VERTICAL
+                marginEnd = (6 * density).toInt()
+            }
+        }
+        pastilleStatut = pastille
+
+        // --- Titre ---
         val titre = TextView(this).apply {
-            text = "⚡ Auto"
+            text = "PR AUTO"
             setTextColor(Color.WHITE)
             textSize = 11f
             setTypeface(typeface, Typeface.BOLD)
-            setPadding(0, 0, 0, (3 * density).toInt())
         }
 
+        // --- Compteur + gains (à droite) ---
         val compteur = TextView(this).apply {
-            text = "Tâches: ${ServiceAccessibilite.compteur}"
+            text = "Tâches: ${ServiceAccessibilite.compteur} | \$${"%.4f".format(ServiceAccessibilite.gains)}"
             setTextColor(0xFF00E676.toInt())
             textSize = 10f
             setTypeface(typeface, Typeface.BOLD)
-            setPadding(0, 0, 0, (4 * density).toInt())
         }
         texteCompteur = compteur
 
+        // --- Espaceur flexible ---
+        val espaceur = View(this)
+
+        // --- Ligne unique : [pastille] [PR AUTO] …………… [Tâches: X | $Y] ---
+        val ligneTitre = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, 0, 0, (6 * density).toInt())
+            addView(pastille)
+            addView(titre)
+            addView(espaceur, LinearLayout.LayoutParams(0, 1).apply { weight = 1f })
+            addView(compteur)
+        }
+
+        // --- Logs ---
         val logs = TextView(this).apply {
             text = "Prêt…"
             setTextColor(0xFFBBBBBB.toInt())
-            textSize = 9f
-            setPadding((3 * density).toInt(), (3 * density).toInt(), (3 * density).toInt(), (3 * density).toInt())
+            textSize = 8.5f
+            setLineSpacing(0f, 1.1f)
+            setPadding(
+                (3 * density).toInt(),
+                (3 * density).toInt(),
+                (3 * density).toInt(),
+                (3 * density).toInt()
+            )
         }
         texteLogs = logs
 
@@ -86,23 +139,30 @@ class FenetreFlottanteService : Service() {
             addView(logs)
         }
 
-        // ← FIX : boutons plus petits
-        val tailleBtn = (32 * density).toInt()   // ← 32 au lieu de 40
-        val espacement = (8 * density).toInt()   // ← 8 au lieu de 10
+        // --- Boutons ---
+        val tailleBtn = (32 * density).toInt()
+        val espacement = (8 * density).toInt()
 
-        val btnPlay = creerBoutonRonde("▶", 0xFF00C853.toInt(), tailleBtn) {
-            ServiceAccessibilite.lancerSequenceAutomatisee()
-            boutonPlayIcon?.text = "⏸"
+        val btnToggle = creerBoutonRonde("▶", 0xFF00C853.toInt(), tailleBtn) {
+            if (SequenceAutomatisee.estEnCours) {
+                ServiceAccessibilite.arreterSequenceAutomatisee()
+            } else {
+                ServiceAccessibilite.lancerSequenceAutomatisee()
+            }
+            // ← Mise à jour IMMÉDIATE (plus de postDelayed)
+            synchroniserEtat()
         }
-        boutonPlayIcon = (btnPlay as FrameLayout).getChildAt(0) as TextView
-
-        val btnStop = creerBoutonRonde("⏹", 0xFFE53935.toInt(), tailleBtn) {
-            ServiceAccessibilite.arreterSequenceAutomatisee()
-            boutonPlayIcon?.text = "▶"
-        }
+        boutonPlayIcon = (btnToggle as FrameLayout).getChildAt(0) as TextView
 
         val btnInspecter = creerBoutonRonde("🔍", 0xFF1E88E5.toInt(), tailleBtn) {
             ServiceAccessibilite.inspecterEcranActuel()
+        }
+
+        val btnVider = creerBoutonRonde("🗑", 0xFFFF9800.toInt(), tailleBtn) {
+            lignes.clear()
+            texteLogs?.post {
+                texteLogs?.text = "(logs vidés)"
+            }
         }
 
         val btnFermer = creerBoutonRonde("✕", 0xFF616161.toInt(), tailleBtn) {
@@ -112,17 +172,17 @@ class FenetreFlottanteService : Service() {
         val rangeeBoutons = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            setPadding(0, (6 * density).toInt(), 0, 0)  // ← 6 au lieu de 10
-            addView(btnPlay, LinearLayout.LayoutParams(tailleBtn, tailleBtn).apply { marginEnd = espacement })
-            addView(btnStop, LinearLayout.LayoutParams(tailleBtn, tailleBtn).apply { marginEnd = espacement })
+            setPadding(0, (6 * density).toInt(), 0, 0)
+            addView(btnToggle, LinearLayout.LayoutParams(tailleBtn, tailleBtn).apply { marginEnd = espacement })
             addView(btnInspecter, LinearLayout.LayoutParams(tailleBtn, tailleBtn).apply { marginEnd = espacement })
+            addView(btnVider, LinearLayout.LayoutParams(tailleBtn, tailleBtn).apply { marginEnd = espacement })
             addView(btnFermer, LinearLayout.LayoutParams(tailleBtn, tailleBtn))
         }
 
         val fond = GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
             setColor(0xF01A1A2E.toInt())
-            cornerRadius = 16f * density  // ← 16 au lieu de 20
+            cornerRadius = 16f * density
             setStroke(1, 0xFF7C4DFF.toInt())
         }
 
@@ -130,13 +190,12 @@ class FenetreFlottanteService : Service() {
             orientation = LinearLayout.VERTICAL
             background = fond
             setPadding(
-                (10 * density).toInt(),  // ← 10 au lieu de 12
+                (10 * density).toInt(),
                 (10 * density).toInt(),
                 (10 * density).toInt(),
                 (10 * density).toInt()
             )
-            addView(titre)
-            addView(compteur)
+            addView(ligneTitre)
             addView(defilement)
             addView(rangeeBoutons)
         }
@@ -153,12 +212,18 @@ class FenetreFlottanteService : Service() {
             y = 100
         }
 
-        var departX = 0; var departY = 0; var toucheX = 0f; var toucheY = 0f
+        var departX = 0
+        var departY = 0
+        var toucheX = 0f
+        var toucheY = 0f
+
         contenu.setOnTouchListener { _, ev ->
             when (ev.action) {
                 MotionEvent.ACTION_DOWN -> {
-                    departX = parametres.x; departY = parametres.y
-                    toucheX = ev.rawX; toucheY = ev.rawY
+                    departX = parametres.x
+                    departY = parametres.y
+                    toucheX = ev.rawX
+                    toucheY = ev.rawY
                     true
                 }
                 MotionEvent.ACTION_MOVE -> {
@@ -175,12 +240,22 @@ class FenetreFlottanteService : Service() {
         gestionnaire?.addView(contenu, parametres)
     }
 
-    /**
-     * Crée un bouton : FrameLayout (fond rond coloré) + TextView (icône centrée).
-     */
-    private fun creerBoutonRonde(icone: String, couleur: Int, taille: Int, onClick: (View) -> Unit): View {
+    /** Synchronise l'icône du bouton toggle + la pastille avec l'état réel. */
+    private fun synchroniserEtat() {
+        val enCours = SequenceAutomatisee.estEnCours
+        boutonPlayIcon?.text = if (enCours) "⏹" else "▶"
+        (pastilleStatut?.background as? GradientDrawable)?.setColor(
+            if (enCours) 0xFF00C853.toInt() else 0xFFE53935.toInt()
+        )
+    }
+
+    private fun creerBoutonRonde(
+        icone: String,
+        couleur: Int,
+        taille: Int,
+        onClick: (View) -> Unit
+    ): View {
         val btn = FrameLayout(this).apply {
-            // Fond circulaire
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
                 setColor(couleur)
@@ -205,8 +280,9 @@ class FenetreFlottanteService : Service() {
     }
 
     private fun afficherLog(message: String) {
-        lignes.add(message)
-        if (lignes.size > 500) lignes.removeAt(0)
+        val horodate = "[${formatHeure.format(Date())}] $message"
+        lignes.add(horodate)
+        if (lignes.size > 200) lignes.removeAt(0)
         texteLogs?.post {
             texteLogs?.text = lignes.joinToString("\n")
             val defilement = texteLogs?.parent as? ScrollView
@@ -221,6 +297,7 @@ class FenetreFlottanteService : Service() {
         texteLogs = null
         texteCompteur = null
         boutonPlayIcon = null
+        pastilleStatut = null
         super.onDestroy()
     }
-}   
+}

@@ -87,6 +87,8 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
 
     // ==================== LANCEMENT ====================
     fun lancer() {
+        estEnCours = true
+        FenetreFlottanteService.synchroniserEtatExterne() 
         etat = Etat.OUVRIR_LIEN
         essais = 0
         pasAbsentAvant = 0L
@@ -101,8 +103,16 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
     }
 
     fun arreter() {
+        estEnCours = false
+        FenetreFlottanteService.synchroniserEtatExterne()   // ← NEW
         minuteur.removeCallbacks(executeur)
         log("Séquence arrêtée — Tâches: $totalTaches, Gains: \$${"%.4f".format(totalGains)}")
+    }
+
+    companion object {
+        @Volatile
+        var estEnCours = false
+            private set
     }
 
     // ==================== CŒUR ====================
@@ -358,35 +368,6 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
         }
 
         if (estJaima) {
-            // Attendre que le post soit chargé (pas juste Instagram ouvert).
-            // Indices : bouton "Suivre"/"Suivi(e)" visible OU un compteur numérique (like/comment count)
-            val elements = service.lireEcranExterne().second
-
-            val aSuivre = elements.any { e ->
-                val lib = service.normaliserExterne(e.libelle)
-                lib.startsWith(nomSuivre, ignoreCase = true) ||
-                lib.startsWith(nomSuivi, ignoreCase = true)
-            }
-            val aCompteur = elements.any { e ->
-                val lib = service.normaliserExterne(e.libelle).trim()
-                Regex("^[0-9]+([.,][0-9]+)?\\s*[KkMm]?$").matches(lib)
-            }
-
-            if (!aSuivre && !aCompteur) {
-                essais++
-                if (essais > 20) {
-                    // 10 s sans rien → abandonner pour éviter un double-tap dans le vide
-                    log("Étape 5 : post pas chargé après 10s → retour liste")
-                    service.ouvrirBraveDirect()
-                    etat = Etat.CHERCHER_TACHE
-                    essais = 0
-                    planifier(delaiChargement)
-                    return
-                }
-                planifier(500L)
-                return
-            }
-
             service.doubleTapCentre()
             log("Étape 5 : double tap (like)")
             etat = Etat.VERIF_INSTAGRAM
