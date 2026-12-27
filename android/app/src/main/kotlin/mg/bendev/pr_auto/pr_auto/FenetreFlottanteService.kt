@@ -47,35 +47,34 @@ class FenetreFlottanteService : Service() {
     private fun afficherFenetre() {
         gestionnaire = getSystemService(WINDOW_SERVICE) as WindowManager
         val metrics = resources.displayMetrics
-        val largeur = (metrics.widthPixels / 2).toInt()
-        val hauteur = largeur
         val density = metrics.density
 
-        // --- Titre ---
+        // ← FIX : réduire la taille
+        val largeur = (metrics.widthPixels / 2).toInt()   // ← garder 1/2 largeur
+        val hauteur = (largeur * 0.7).toInt()             // ← réduire la HAUTEUR (70% de la largeur)   
+
         val titre = TextView(this).apply {
             text = "⚡ Auto"
             setTextColor(Color.WHITE)
-            textSize = 13f
+            textSize = 11f
+            setTypeface(typeface, Typeface.BOLD)
+            setPadding(0, 0, 0, (3 * density).toInt())
+        }
+
+        val compteur = TextView(this).apply {
+            text = "Tâches: ${ServiceAccessibilite.compteur}"
+            setTextColor(0xFF00E676.toInt())
+            textSize = 10f
             setTypeface(typeface, Typeface.BOLD)
             setPadding(0, 0, 0, (4 * density).toInt())
         }
-
-        // --- Compteur ---
-        val compteur = TextView(this).apply {
-            text = "Tâches : ${ServiceAccessibilite.compteur}"
-            setTextColor(0xFF00E676.toInt())
-            textSize = 12f
-            setTypeface(typeface, Typeface.BOLD)
-            setPadding(0, 0, 0, (6 * density).toInt())
-        }
         texteCompteur = compteur
 
-        // --- Log ---
         val logs = TextView(this).apply {
             text = "Prêt…"
             setTextColor(0xFFBBBBBB.toInt())
-            textSize = 10f
-            setPadding((4 * density).toInt(), (4 * density).toInt(), (4 * density).toInt(), (4 * density).toInt())
+            textSize = 9f
+            setPadding((3 * density).toInt(), (3 * density).toInt(), (3 * density).toInt(), (3 * density).toInt())
         }
         texteLogs = logs
 
@@ -87,15 +86,15 @@ class FenetreFlottanteService : Service() {
             addView(logs)
         }
 
-        // --- Boutons ---
-        val tailleBtn = (40 * density).toInt()
-        val espacement = (10 * density).toInt()
+        // ← FIX : boutons plus petits
+        val tailleBtn = (32 * density).toInt()   // ← 32 au lieu de 40
+        val espacement = (8 * density).toInt()   // ← 8 au lieu de 10
 
         val btnPlay = creerBoutonRonde("▶", 0xFF00C853.toInt(), tailleBtn) {
             ServiceAccessibilite.lancerSequenceAutomatisee()
             boutonPlayIcon?.text = "⏸"
         }
-        boutonPlayIcon = (btnPlay as FrameLayout).getChildAt(0) as TextView   
+        boutonPlayIcon = (btnPlay as FrameLayout).getChildAt(0) as TextView
 
         val btnStop = creerBoutonRonde("⏹", 0xFFE53935.toInt(), tailleBtn) {
             ServiceAccessibilite.arreterSequenceAutomatisee()
@@ -113,18 +112,17 @@ class FenetreFlottanteService : Service() {
         val rangeeBoutons = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            setPadding(0, (10 * density).toInt(), 0, 0)
+            setPadding(0, (6 * density).toInt(), 0, 0)  // ← 6 au lieu de 10
             addView(btnPlay, LinearLayout.LayoutParams(tailleBtn, tailleBtn).apply { marginEnd = espacement })
             addView(btnStop, LinearLayout.LayoutParams(tailleBtn, tailleBtn).apply { marginEnd = espacement })
             addView(btnInspecter, LinearLayout.LayoutParams(tailleBtn, tailleBtn).apply { marginEnd = espacement })
             addView(btnFermer, LinearLayout.LayoutParams(tailleBtn, tailleBtn))
         }
 
-        // --- Fond principal ---
         val fond = GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
             setColor(0xF01A1A2E.toInt())
-            cornerRadius = 20f * density
+            cornerRadius = 16f * density  // ← 16 au lieu de 20
             setStroke(1, 0xFF7C4DFF.toInt())
         }
 
@@ -132,10 +130,10 @@ class FenetreFlottanteService : Service() {
             orientation = LinearLayout.VERTICAL
             background = fond
             setPadding(
-                (12 * density).toInt(),
-                (12 * density).toInt(),
-                (12 * density).toInt(),
-                (12 * density).toInt()
+                (10 * density).toInt(),  // ← 10 au lieu de 12
+                (10 * density).toInt(),
+                (10 * density).toInt(),
+                (10 * density).toInt()
             )
             addView(titre)
             addView(compteur)

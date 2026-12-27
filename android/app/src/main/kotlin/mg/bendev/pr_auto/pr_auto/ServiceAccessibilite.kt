@@ -270,7 +270,25 @@ class ServiceAccessibilite : AccessibilityService() {
             dispatchGesture(geste2, null, null)
             journaliser("Double tap effectué [$x.toInt(), $y.toInt()]")
         }, 200)
-    }   
+    }  
+    
+    fun ratioX(px: Int): Float {
+        val w = resources.displayMetrics.widthPixels
+        return if (w > 0) px.toFloat() / w else 0f
+    }
+
+    fun ratioY(px: Int): Float {
+        val h = resources.displayMetrics.heightPixels
+        return if (h > 0) px.toFloat() / h else 0f
+    }
+
+    fun pixelDepuisRatioX(ratio: Float): Int {
+        return (ratio * resources.displayMetrics.widthPixels).toInt()
+    }
+
+    fun pixelDepuisRatioY(ratio: Float): Int {
+        return (ratio * resources.displayMetrics.heightPixels).toInt()
+    }
 
     // ===================== SÉQUENCE MANUELLE =====================
     private fun lancer() {
@@ -671,17 +689,30 @@ class ServiceAccessibilite : AccessibilityService() {
     private fun lireEcran(): Pair<String, List<Element>> {
         if (Build.VERSION.SDK_INT >= 33) clearCache()
 
+        // 1. rootInActiveWindow en premier — souvent plus frais que windows list
+        try {
+            val racine = rootInActiveWindow
+            if (racine != null && racine.packageName?.toString() != packageName) {
+                racine.refresh()
+                val trouves = mutableListOf<Element>()
+                explorer(racine, 0, trouves)
+                if (trouves.isNotEmpty()) {
+                    return (racine.packageName?.toString() ?: "") to trouves.distinct()
+                }
+            }
+        } catch (_: Exception) {}
+
+        // 2. Fallback : itération windows (code actuel)
         for (fenetre in windows.sortedByDescending { it.layer }) {
             if (fenetre.type != AccessibilityWindowInfo.TYPE_APPLICATION) continue
-            if (Build.VERSION.SDK_INT >= 26 &&
-                fenetre.isInPictureInPictureMode
-            ) continue
+            if (Build.VERSION.SDK_INT >= 26 && fenetre.isInPictureInPictureMode) continue
             val racine = fenetre.root ?: continue
             racine.refresh()
-
             val trouves = mutableListOf<Element>()
             explorer(racine, 0, trouves)
-            return (racine.packageName?.toString() ?: "") to trouves.distinct()
+            if (trouves.isNotEmpty()) {
+                return (racine.packageName?.toString() ?: "") to trouves.distinct()
+            }
         }
         return "" to emptyList()
     }
@@ -889,6 +920,10 @@ class ServiceAccessibilite : AccessibilityService() {
         journaliser(if (envoye) "Geste envoyé [$x, $y]" else "Geste refusé")
     }
 
+    fun toucherPoint(x: Int, y: Int) {
+        toucher(x, y)
+    }
+
     private fun inspecterEcran() {
         val (application, elements) = lireEcran()
         applicationPrecedente = application
@@ -928,5 +963,7 @@ class ServiceAccessibilite : AccessibilityService() {
         }
         anciens.forEach { journaliser("Disparu : ${it.libelle}") }
         precedents = actuels
-    }    
+    }   
+    
+    
 }   

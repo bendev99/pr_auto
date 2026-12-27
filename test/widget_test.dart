@@ -16,7 +16,9 @@ void main() {
     expect(find.text('Autoriser les permissions'), findsOneWidget);
   });
 
-  testWidgets('Saisit une séquence dans le premier champ', (WidgetTester tester) async {
+  testWidgets('Saisit une séquence dans le premier champ', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(const MyApp());
 
     final sequenceField = find.byType(TextField).first;

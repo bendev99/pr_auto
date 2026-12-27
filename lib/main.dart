@@ -1,7 +1,7 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-
-import 'dart:async';
 
 const canalOverlay = MethodChannel('mg.bendev.pr_auto/overlay');
 
@@ -18,22 +18,24 @@ void main() {
 
 class MyApp extends StatefulWidget {
   const MyApp({super.key});
-
   @override
   State<MyApp> createState() => _MyAppState();
 }
 
-class _MyAppState extends State<MyApp> {
-  String etatPermissions = 'Vérification…';
-  bool permissionsOk = false;
+class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
+  bool overlayOk = false;
+  bool accessibiliteOk = false;
   int compteur = 0;
+  double gains = 0.0;
   Timer? _timerCompteur;
+
+  bool get permissionsOk => overlayOk && accessibiliteOk;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     verifierPermissions();
-    // Rafraîchir le compteur toutes les 2 secondes
     _timerCompteur = Timer.periodic(
       const Duration(seconds: 2),
       (_) => rafraichirCompteur(),
@@ -41,7 +43,15 @@ class _MyAppState extends State<MyApp> {
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      verifierPermissions();
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _timerCompteur?.cancel();
     super.dispose();
   }
@@ -62,26 +72,31 @@ class _MyAppState extends State<MyApp> {
       );
       if (!mounted) return;
       setState(() {
-        etatPermissions = reponse ?? 'Sans réponse';
-        permissionsOk = reponse?.contains('accordées') == true;
+        overlayOk =
+            reponse?.contains('overlay') == false ||
+            reponse?.contains('accordées') == true;
+        accessibiliteOk =
+            reponse?.contains('accessibilité') == false ||
+            reponse?.contains('accordées') == true;
+        // Plus précis :
+        overlayOk = reponse?.contains('overlay') != true;
+        accessibiliteOk = reponse?.contains('accessibilité') != true;
       });
-    } on PlatformException catch (e) {
+    } catch (_) {
       if (!mounted) return;
-      setState(() => etatPermissions = 'Erreur : ${e.message}');
-    } on MissingPluginException {
-      if (!mounted) return;
-      setState(() => etatPermissions = 'Android uniquement');
+      setState(() {
+        overlayOk = false;
+        accessibiliteOk = false;
+      });
     }
   }
 
   Future<void> demanderOverlay() async {
     await envoyer('demanderOverlay');
-    verifierPermissions();
   }
 
   Future<void> demanderAccessibilite() async {
     await envoyer('demanderAccessibilite');
-    verifierPermissions();
   }
 
   Future<void> afficherFenetre() async {
@@ -97,13 +112,13 @@ class _MyAppState extends State<MyApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Auto',
+      title: 'PR AUTO BOT',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
       ),
       home: Scaffold(
-        appBar: AppBar(title: const Text('Assistant Auto')),
+        appBar: AppBar(title: const Text('PR AUTO BOT')),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(32),
@@ -126,7 +141,7 @@ class _MyAppState extends State<MyApp> {
                       const Icon(Icons.task_alt, color: Colors.green),
                       const SizedBox(width: 8),
                       Text(
-                        'Tâches complétées : $compteur',
+                        'Tâches: $compteur',
                         style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
@@ -138,49 +153,52 @@ class _MyAppState extends State<MyApp> {
                 ),
                 const SizedBox(height: 24),
 
-                // État permissions
+                // ← Switches pour les permissions
                 Container(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
-                    color: permissionsOk
-                        ? Colors.green.shade50
-                        : Colors.orange.shade100,
+                    color: Colors.grey.shade100,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Row(
+                  child: Column(
                     children: [
-                      Icon(
-                        permissionsOk ? Icons.check_circle : Icons.warning,
-                        color: permissionsOk ? Colors.green : Colors.orange,
-                        size: 20,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          etatPermissions,
-                          style: const TextStyle(fontSize: 13),
+                      SwitchListTile(
+                        title: const Text('Affichage par-dessus (overlay)'),
+                        subtitle: Text(
+                          overlayOk ? 'Activée' : 'Non activée',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: overlayOk ? Colors.green : Colors.orange,
+                          ),
                         ),
+                        value: overlayOk,
+                        onChanged: (_) {
+                          if (!overlayOk) demanderOverlay();
+                        },
+                      ),
+                      SwitchListTile(
+                        title: const Text('Accessibilité'),
+                        subtitle: Text(
+                          accessibiliteOk ? 'Activée' : 'Non activée',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: accessibiliteOk
+                                ? Colors.green
+                                : Colors.orange,
+                          ),
+                        ),
+                        value: accessibiliteOk,
+                        onChanged: (_) {
+                          if (!accessibiliteOk) demanderAccessibilite();
+                        },
                       ),
                     ],
                   ),
                 ),
                 const SizedBox(height: 32),
-
-                // Boutons permissions
-                if (!permissionsOk) ...[
-                  ElevatedButton.icon(
-                    onPressed: demanderOverlay,
-                    icon: const Icon(Icons.fullscreen),
-                    label: const Text('Autoriser overlay'),
-                  ),
-                  const SizedBox(height: 10),
-                  ElevatedButton.icon(
-                    onPressed: demanderAccessibilite,
-                    icon: const Icon(Icons.accessibility),
-                    label: const Text('Autoriser accessibilité'),
-                  ),
-                  const SizedBox(height: 32),
-                ],
 
                 // Bouton afficher fenêtre flottante
                 OutlinedButton.icon(
