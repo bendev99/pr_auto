@@ -11,15 +11,29 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
     // ==================== CONFIGURATION ====================
     private val lienBrave = "https://pr.social/tasks"
 
-    private val prefixeTache = "Abonnement sur Instagram"
     private val prefixeCommencer = "Commencer"
     private val nomTacheSuivante = "Tâche suivante"
     private val prefixeLienInsta = "www.instagram.com/"
     private val nomOuvrirInsta = "Ouvrir Instagram"
     private val nomSuivre = "Suivre"
     private val nomSuivi = "Suivi(e)"
-    private val nomVerifierAbonnement = "Vérifier mon abonnement"
     private val nomVerificationLike = "❤"
+
+    // Tâches qu'on ne traite pas
+    private val prefixesAIgnorer = listOf(
+        "Commentaire sur Instagram",
+        "Commenter sur Instagram",
+        "Partage sur Instagram",
+        "Repost sur Instagram"
+    )
+    private val prefixesTache = listOf(
+        "Abonnement sur Instagram",
+        "J'aime sur Instagram"
+    )
+    private val nomsVerifier = listOf(
+        "Vérifier mon abonnement",
+        "Vérifier mon J'aime"
+    )
 
     // Marqueurs qui signalent qu'un popup de tâche est ouvert
     private val marqueursPopup = listOf(
@@ -69,7 +83,7 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
     private val delaiVerification = 5000L
     private val delaiAppui = 400L
     private val delaiVerifPopup = 800L
-    private val delaiOuvertureApp = 1500L   // NEW : temps pour que l'app Instagram démarre
+    private val delaiOuvertureApp = 2500L
 
     // ==================== LANCEMENT ====================
     fun lancer() {
@@ -126,12 +140,19 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
 
     // --- ÉTAPE 2 ---
     private fun chercherTache() {
-        val trouves = service.chercherParPrefixe(prefixeTache)
+        val trouves = prefixesTache.flatMap { service.chercherParPrefixe(it) }
+            .sortedWith(compareBy({ it.zone.centerY() }, { it.zone.centerX() }))
+
         when {
             trouves.isEmpty() -> {
                 essais++
+                if (essais == 1) {
+                    val ignorees = prefixesAIgnorer.flatMap { service.chercherParPrefixe(it) }
+                    if (ignorees.isNotEmpty()) {
+                        log("Étape 2 : uniquement des tâches ignorées (${ignorees.size}) → skip")
+                    }
+                }
                 if (essais > 5) {
-                    // ← FIX BUG 2 : avant d'actualiser, vérifier qu'un popup n'est pas ouvert
                     if (popupOuvert()) {
                         log("Étape 2 : aucune tâche mais popup ouvert → traiter popup")
                         etat = Etat.POPUP_TACHE
@@ -216,9 +237,6 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
     private fun choisirLien() {
         val (_, elements) = service.lireEcranExterne()
 
-        // ← FIX BUG 1 : préférer "Ouvrir Instagram" (deep link qui ouvre TOUJOURS l'app).
-        // Le clic sur "www.instagram.com/..." peut ouvrir la version web dans Brave
-        // → Instagram app jamais lancée → "Suivre" jamais cliqué.
         val ouvrir = elements.firstOrNull {
             service.normaliserExterne(it.libelle).startsWith(nomOuvrirInsta, ignoreCase = true)
         }
@@ -226,7 +244,12 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
             it.libelle.startsWith(prefixeLienInsta, ignoreCase = true)
         }
 
-        estJaima = lienInsta?.libelle?.contains("/reel/", ignoreCase = true) == true
+        // Calcul AVANT le log
+        val url = lienInsta?.libelle?.lowercase() ?: ""
+        estJaima = url.contains("/reel/") ||
+                url.contains("/p/") ||
+                url.contains("/reels/") ||
+                url.contains("/tv/")
 
         when {
             ouvrir != null -> {
@@ -240,7 +263,7 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
             }
         }
 
-        // Fallback : cliquer directement le lien (si pas de bouton "Ouvrir Instagram")
+        // Fallback : cliquer directement le lien
         if (lienInsta != null) {
             log("Étape 4 : lien = ${lienInsta.libelle} (${if (estJaima) "J'aime" else "Abonnement"})")
             if (service.cliquerExterne(lienInsta)) {
@@ -251,7 +274,7 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
             }
         }
 
-        // Fallback : "Tâche suivante" si tâche déjà faite
+        // Fallback : "Tâche suivante"
         val tacheSuivante = elements.firstOrNull {
             service.normaliserExterne(it.libelle).startsWith(nomTacheSuivante, ignoreCase = true)
         }
@@ -322,7 +345,7 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
 
             essais++
             // ← FIX BUG 1 : plus patient (20 × 500ms = 10s pour le démarrage app)
-            if (essais > 20) {
+            if (essais > 12) {
                 log("Étape 5 : Instagram pas ouvert après 10s → retour liste")
                 service.ouvrirBraveDirect()
                 etat = Etat.CHERCHER_TACHE
@@ -335,6 +358,35 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
         }
 
         if (estJaima) {
+            // Attendre que le post soit chargé (pas juste Instagram ouvert).
+            // Indices : bouton "Suivre"/"Suivi(e)" visible OU un compteur numérique (like/comment count)
+            val elements = service.lireEcranExterne().second
+
+            val aSuivre = elements.any { e ->
+                val lib = service.normaliserExterne(e.libelle)
+                lib.startsWith(nomSuivre, ignoreCase = true) ||
+                lib.startsWith(nomSuivi, ignoreCase = true)
+            }
+            val aCompteur = elements.any { e ->
+                val lib = service.normaliserExterne(e.libelle).trim()
+                Regex("^[0-9]+([.,][0-9]+)?\\s*[KkMm]?$").matches(lib)
+            }
+
+            if (!aSuivre && !aCompteur) {
+                essais++
+                if (essais > 20) {
+                    // 10 s sans rien → abandonner pour éviter un double-tap dans le vide
+                    log("Étape 5 : post pas chargé après 10s → retour liste")
+                    service.ouvrirBraveDirect()
+                    etat = Etat.CHERCHER_TACHE
+                    essais = 0
+                    planifier(delaiChargement)
+                    return
+                }
+                planifier(500L)
+                return
+            }
+
             service.doubleTapCentre()
             log("Étape 5 : double tap (like)")
             etat = Etat.VERIF_INSTAGRAM
@@ -387,23 +439,10 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
     // --- ÉTAPE 6 ---
     private fun verifInstagram() {
         if (estJaima) {
-            val tousTextes = service.lireTousTextesExterne()
-            val coeurVisible = tousTextes.any {
-                it.contains("❤", ignoreCase = true) ||
-                    it.contains("like", ignoreCase = true) ||
-                    it.contains("liked", ignoreCase = true)
-            }
-            if (coeurVisible) {
-                log("Étape 6 : cœur confirmé (like)")
-            } else {
-                essais++
-                if (essais > 5) {
-                    log("Étape 6 : cœur non détecté après 5s → on continue")
-                } else {
-                    planifier(500L)
-                    return
-                }
-            }
+            // Le double tap a déjà été fait dans instagram().
+            // L'icône cœur n'a pas de texte accessible (juste le compte "2.7 K"),
+            // donc impossible de vérifier. On suppose le like effectué.
+            log("Étape 6 : like effectué → retour Brave")
             etat = Etat.RETOUR_BRAVE
             essais = 0
             planifier(500L)
@@ -488,15 +527,16 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
         }
 
         // --- 1) Détection normale ---
-        val verifier = elements.firstOrNull {
-            service.normaliserExterne(it.libelle).startsWith(nomVerifierAbonnement, ignoreCase = true)
+        val verifier = elements.firstOrNull { e ->
+            val lib = service.normaliserExterne(e.libelle)
+            nomsVerifier.any { nom -> lib.startsWith(nom, ignoreCase = true) }
         }
         if (verifier != null) {
             derniereVerifierRatioX = service.ratioX(verifier.zone.centerX())
             derniereVerifierRatioY = service.ratioY(verifier.zone.centerY())
 
             if (service.cliquerExterne(verifier)) {
-                log("Étape 8 : appui « $nomVerifierAbonnement » (normal, ratio=${"%.3f".format(derniereVerifierRatioX!!)}×${"%.3f".format(derniereVerifierRatioY!!)})")
+                log("Étape 8 : appui « ${verifier.libelle} » (normal, ratio=${"%.3f".format(derniereVerifierRatioX!!)}×${"%.3f".format(derniereVerifierRatioY!!)})")
                 totalTaches++
                 totalGains += prixTache
                 ServiceAccessibilite.mettreAJourStats(totalTaches, totalGains)
@@ -587,8 +627,9 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
         val nouveauPopup = elements.any {
             service.normaliserExterne(it.libelle).startsWith(prefixeCommencer, ignoreCase = true)
         }
-        val listeVisible = elements.any {
-            service.normaliserExterne(it.libelle).startsWith(prefixeTache, ignoreCase = true)
+        val listeVisible = elements.any { e ->
+            val lib = service.normaliserExterne(e.libelle)
+            prefixesTache.any { p -> lib.startsWith(p, ignoreCase = true) }
         }
 
         when {

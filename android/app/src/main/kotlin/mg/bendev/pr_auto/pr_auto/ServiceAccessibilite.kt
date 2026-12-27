@@ -566,7 +566,13 @@ class ServiceAccessibilite : AccessibilityService() {
     }
 
     private fun normaliser(texte: String): String {
-        return texte.replace(Regex("[\\s\\u00A0\\u202F]+"), " ").trim()
+        return texte
+            .replace('\u2019', '\'')  // apostrophe typographique → droite
+            .replace('\u2018', '\'')  // idem (variante)
+            .replace('\u00A0', ' ')   // espace insécable → normal
+            .replace('\u202F', ' ')   // espace fine insécable → normal
+            .replace(Regex("\\s+"), " ")
+            .trim()
     }
 
     private fun montrerElementsVus(nom: String) {
