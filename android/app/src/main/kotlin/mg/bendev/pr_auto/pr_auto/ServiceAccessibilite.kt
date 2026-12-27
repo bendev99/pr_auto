@@ -95,7 +95,19 @@ class ServiceAccessibilite : AccessibilityService() {
 
         fun arreterSequenceAutomatisee() {
             instance?.arreterSeqAuto()
-        }           
+        }  
+        
+        @Volatile
+        var compteur = 0
+
+        @Volatile
+        var gains = 0.0
+
+        fun mettreAJourStats(taches: Int, totalGains: Double) {
+            compteur = taches
+            gains = totalGains
+            FenetreFlottanteService.mettreAJourCompteur(taches, totalGains)
+        }     
     }
 
     private val minuteur = Handler(Looper.getMainLooper())
@@ -234,6 +246,31 @@ class ServiceAccessibilite : AccessibilityService() {
         return resultats
     }
 
+    /**
+     * Double tap au centre de l'écran (pour liker un reel).
+     */
+    fun doubleTapCentre() {
+        val ecran = resources.displayMetrics
+        val x = (ecran.widthPixels / 2).toFloat()
+        val y = (ecran.heightPixels / 2).toFloat()
+
+        // Premier tap
+        val chemin1 = Path().apply { moveTo(x, y) }
+        val geste1 = GestureDescription.Builder()
+            .addStroke(GestureDescription.StrokeDescription(chemin1, 0, 50))
+            .build()
+        dispatchGesture(geste1, null, null)
+
+        // Second tap (200ms après)
+        Handler(Looper.getMainLooper()).postDelayed({
+            val chemin2 = Path().apply { moveTo(x, y) }
+            val geste2 = GestureDescription.Builder()
+                .addStroke(GestureDescription.StrokeDescription(chemin2, 0, 50))
+                .build()
+            dispatchGesture(geste2, null, null)
+            journaliser("Double tap effectué [$x.toInt(), $y.toInt()]")
+        }, 200)
+    }   
 
     // ===================== SÉQUENCE MANUELLE =====================
     private fun lancer() {

@@ -1,276 +1,302 @@
-ETAPE 1
-12-26 10:50:28.931 18916 18916 D pr_auto : --- 31 élément(s) : com.brave.browser ---
-12-26 10:50:28.932 18916 18916 D pr_auto : Lien : PR Tâches [161, 334]
-12-26 10:50:28.933 18916 18916 D pr_auto : Lien : $0.45 [569, 334]
-12-26 10:50:28.933 18916 18916 D pr_auto : Lien : Live [722, 334]
-12-26 10:50:28.933 18916 18916 D pr_auto : Bouton : Comment fonctionne cette page [855, 334]
-12-26 10:50:28.933 18916 18916 D pr_auto : Lien : Assistance [987, 334]
-12-26 10:50:28.934 18916 18916 D pr_auto : Bouton : Type Abonnements [301, 658]
-12-26 10:50:28.934 18916 18916 D pr_auto : Bouton : Tri Les mieux payées [776, 658]
-12-26 10:50:28.934 18916 18916 D pr_auto : Bouton : Associer un compte [797, 821]
-12-26 10:50:28.934 18916 18916 D pr_auto : Bouton : Abonnement sur Instagram @probluhky · pl [539, 1010]
-12-26 10:50:28.935 18916 18916 D pr_auto : Bouton : Abonnement sur Instagram @ninakoltchitsk [539, 1183]
-12-26 10:50:28.935 18916 18916 D pr_auto : Bouton : Abonnement sur Instagram @abarthmicigree [539, 1356]
-12-26 10:50:28.935 18916 18916 D pr_auto : Bouton : Abonnement sur Instagram @parakeetcafe · [539, 1530]
-12-26 10:50:28.936 18916 18916 D pr_auto : Bouton : Abonnement sur Instagram @joellebitar ·  [539, 1703]
-12-26 10:50:28.936 18916 18916 D pr_auto : Bouton : Abonnement sur Instagram @qdksfsf · plac [539, 1877]
-12-26 10:50:28.936 18916 18916 D pr_auto : Bouton : Abonnement sur Instagram @qahdfsfs · pla [539, 2050]
-12-26 10:50:28.936 18916 18916 D pr_auto : Bouton : Abonnement sur Instagram @qqskkfdds · pl [539, 2185]
-12-26 10:50:28.937 18916 18916 D pr_auto : Lien : Accueil [119, 2158]
-12-26 10:50:28.937 18916 18916 D pr_auto : Lien : Tâches [330, 2158]
-12-26 10:50:28.937 18916 18916 D pr_auto : Lien : Mes tâches [539, 2158]
-12-26 10:50:28.937 18916 18916 D pr_auto : Lien : Portefeuille [749, 2158]
-12-26 10:50:28.938 18916 18916 D pr_auto : Lien : Plus [958, 2158]
-12-26 10:50:28.938 18916 18916 D pr_auto : Cliquable : La connexion est sécurisée [61, 186]
-12-26 10:50:28.938 18916 18916 D pr_auto : Champ : Rechercher sur Brave ou saisir une URL [476, 186]
-12-26 10:50:28.938 18916 18916 D pr_auto : Bouton : Activer/désactiver les boucliers Brave [887, 186]
-12-26 10:50:28.938 18916 18916 D pr_auto : Bouton : Gérer les récompenses Brave [1002, 186]
-12-26 10:50:28.939 18916 18916 D pr_auto : Cliquable : tab_group_ui_container [540, 2288]
-12-26 10:50:28.939 18916 18916 D pr_auto : Bouton : Ouvrir la page d'accueil [102, 2298]
-12-26 10:50:28.939 18916 18916 D pr_auto : Bouton : Ajouter cette page aux favoris [310, 2298]
-12-26 10:50:28.939 18916 18916 D pr_auto : Bouton : Recherche [539, 2298]
-12-26 10:50:28.940 18916 18916 D pr_auto : Bouton : Personnaliser et contrôler Brave [768, 2298]
-12-26 10:50:28.940 18916 18916 D pr_auto : Cliquable : Personnaliser et contrôler Brave [977, 2298]
+ETAPE 1 : Ouverture de brave
+== C'est ici que tout les tache s'affiche : 
+@@@@@@@@
+12-27 10:15:34.081 32591 32591 D pr_auto : Bouton : Abonnement sur Instagram @bebayachting · [539, 1010]
+12-27 10:15:34.081 32591 32591 D pr_auto : Bouton : Abonnement sur Instagram @thesavannahdan [539, 1183]
+12-27 10:15:34.081 32591 32591 D pr_auto : Bouton : Abonnement sur Instagram @getapexmena ·  [539, 1356]
+12-27 10:15:34.081 32591 32591 D pr_auto : Bouton : Abonnement sur Instagram @luis_thevoyage [539, 1530]
+12-27 10:15:34.081 32591 32591 D pr_auto : Bouton : Abonnement sur Instagram @barmancera · p [539, 1703]
+12-27 10:15:34.081 32591 32591 D pr_auto : Bouton : Abonnement sur Instagram @chilli_rides · [539, 1877]
+12-27 10:15:34.081 32591 32591 D pr_auto : Bouton : Abonnement sur Instagram @yakobusan · pl [539, 2050]
+@@@@@@@@
+
+12-27 10:15:34.080 32591 32591 D pr_auto : --- 27 élément(s) : com.brave.browser ---
+12-27 10:15:34.081 32591 32591 D pr_auto : Lien : PR Tâches [161, 334]
+12-27 10:15:34.081 32591 32591 D pr_auto : Lien : $0.82 [569, 334]
+12-27 10:15:34.081 32591 32591 D pr_auto : Lien : Live [722, 334]
+12-27 10:15:34.081 32591 32591 D pr_auto : Bouton : Comment fonctionne cette page [855, 334]
+12-27 10:15:34.081 32591 32591 D pr_auto : Lien : Assistance [987, 334]
+12-27 10:15:34.081 32591 32591 D pr_auto : Bouton : Tri Les mieux payées [776, 658]
+12-27 10:15:34.081 32591 32591 D pr_auto : Bouton : Associer un compte [797, 821]
+12-27 10:15:34.081 32591 32591 D pr_auto : Bouton : Abonnement sur Instagram @bebayachting · [539, 1010]
+12-27 10:15:34.081 32591 32591 D pr_auto : Bouton : Abonnement sur Instagram @thesavannahdan [539, 1183]
+12-27 10:15:34.081 32591 32591 D pr_auto : Bouton : Abonnement sur Instagram @getapexmena ·  [539, 1356]
+12-27 10:15:34.081 32591 32591 D pr_auto : Bouton : Abonnement sur Instagram @luis_thevoyage [539, 1530]
+12-27 10:15:34.081 32591 32591 D pr_auto : Bouton : Abonnement sur Instagram @barmancera · p [539, 1703]
+12-27 10:15:34.081 32591 32591 D pr_auto : Bouton : Abonnement sur Instagram @chilli_rides · [539, 1877]
+12-27 10:15:34.081 32591 32591 D pr_auto : Bouton : Abonnement sur Instagram @yakobusan · pl [539, 2050]
+12-27 10:15:34.081 32591 32591 D pr_auto : Lien : Accueil [119, 2158]
+12-27 10:15:34.081 32591 32591 D pr_auto : Lien : Tâches [330, 2158]
+12-27 10:15:34.081 32591 32591 D pr_auto : Lien : Mes tâches [539, 2158]
+12-27 10:15:34.081 32591 32591 D pr_auto : Lien : Portefeuille [749, 2158]
+12-27 10:15:34.081 32591 32591 D pr_auto : Lien : Plus [958, 2158]
+12-27 10:15:34.082 32591 32591 D pr_auto : Bouton : La connexion est sécurisée [61, 186]
+12-27 10:15:34.082 32591 32591 D pr_auto : Bouton : Activer/désactiver les boucliers Brave [887, 186]
+12-27 10:15:34.082 32591 32591 D pr_auto : Bouton : Gérer les récompenses Brave [1002, 186]
+12-27 10:15:34.082 32591 32591 D pr_auto : Bouton : Ouvrir la page d'accueil [102, 2298]
+12-27 10:15:34.082 32591 32591 D pr_auto : Bouton : Ajouter cette page aux favoris [310, 2298]
+12-27 10:15:34.082 32591 32591 D pr_auto : Bouton : Recherche [539, 2298]
+12-27 10:15:34.082 32591 32591 D pr_auto : Bouton : Personnaliser et contrôler Brave [768, 2298]
+12-27 10:15:34.082 32591 32591 D pr_auto : Bouton : Personnaliser et contrôler Brave [977, 2298]
+
+ETAPE 2 : Choix d'une tache
+== C'est ce qui ce passe apres avoir choisi une tache, voici les boutons les plus important dans cette etape : 
+@@@@@
+12-27 10:15:38.921 32591 32591 D pr_auto : Bouton : Fermer [982, 1189]
+12-27 10:15:38.921 32591 32591 D pr_auto : Bouton : Commencer · $0.0019 [539, 2139]
+@@@@
+Regarder bien le nom : "Commencer · $0.0019", le cout affiche deja, 
+donc on peut s'enservire pour estimer le cout total de tout les tache qu'on a fait au compteur (si possible de la recuperer).
+
+12-27 10:15:38.920 32591 32591 D pr_auto : --- 29 élément(s) : com.brave.browser ---
+12-27 10:15:38.920 32591 32591 D pr_auto : Lien : PR Tâches [161, 334]
+12-27 10:15:38.920 32591 32591 D pr_auto : Lien : $0.82 [569, 334]
+12-27 10:15:38.920 32591 32591 D pr_auto : Lien : Live [722, 334]
+12-27 10:15:38.920 32591 32591 D pr_auto : Bouton : Comment fonctionne cette page [855, 334]
+12-27 10:15:38.920 32591 32591 D pr_auto : Lien : Assistance [987, 334]
+12-27 10:15:38.920 32591 32591 D pr_auto : Bouton : Tri Les mieux payées [776, 658]
+12-27 10:15:38.920 32591 32591 D pr_auto : Bouton : Associer un compte [797, 821]
+12-27 10:15:38.920 32591 32591 D pr_auto : Bouton : Abonnement sur Instagram @bebayachting · [539, 1010]
+12-27 10:15:38.920 32591 32591 D pr_auto : Bouton : Abonnement sur Instagram @thesavannahdan [539, 1183]
+12-27 10:15:38.920 32591 32591 D pr_auto : Bouton : Abonnement sur Instagram @getapexmena ·  [539, 1356]
+12-27 10:15:38.920 32591 32591 D pr_auto : Bouton : Abonnement sur Instagram @luis_thevoyage [539, 1530]
+12-27 10:15:38.921 32591 32591 D pr_auto : Bouton : Abonnement sur Instagram @barmancera · p [539, 1703]
+12-27 10:15:38.921 32591 32591 D pr_auto : Bouton : Abonnement sur Instagram @chilli_rides · [539, 1877]
+12-27 10:15:38.921 32591 32591 D pr_auto : Bouton : Abonnement sur Instagram @yakobusan · pl [539, 2050]
+12-27 10:15:38.921 32591 32591 D pr_auto : Lien : Accueil [119, 2158]
+12-27 10:15:38.921 32591 32591 D pr_auto : Lien : Tâches [330, 2158]
+12-27 10:15:38.921 32591 32591 D pr_auto : Lien : Mes tâches [539, 2158]
+12-27 10:15:38.921 32591 32591 D pr_auto : Lien : Portefeuille [749, 2158]
+12-27 10:15:38.921 32591 32591 D pr_auto : Lien : Plus [958, 2158]
+12-27 10:15:38.921 32591 32591 D pr_auto : Bouton : Fermer [982, 1189]
+12-27 10:15:38.921 32591 32591 D pr_auto : Bouton : Commencer · $0.0019 [539, 2139]<-------------------
+12-27 10:15:38.921 32591 32591 D pr_auto : Bouton : La connexion est sécurisée [61, 186]
+12-27 10:15:38.921 32591 32591 D pr_auto : Bouton : Activer/désactiver les boucliers Brave [887, 186]
+12-27 10:15:38.922 32591 32591 D pr_auto : Bouton : Gérer les récompenses Brave [1002, 186]
+12-27 10:15:38.922 32591 32591 D pr_auto : Bouton : Ouvrir la page d'accueil [102, 2298]
+12-27 10:15:38.922 32591 32591 D pr_auto : Bouton : Ajouter cette page aux favoris [310, 2298]
+12-27 10:15:38.922 32591 32591 D pr_auto : Bouton : Recherche [539, 2298]
+12-27 10:15:38.922 32591 32591 D pr_auto : Bouton : Personnaliser et contrôler Brave [768, 2298]
+12-27 10:15:38.922 32591 32591 D pr_auto : Bouton : Personnaliser et contrôler Brave [977, 2298]
+
+
+ETAPE 3 : Apres appui sur Commencer et que la place est deja prise
+== Il y a des fois la place est deja prise alors on dois juste appuyer sur tache suivante 
+@@@@
+12-27 10:15:42.856 32591 32591 D pr_auto : Bouton : Tâche suivante [539, 2139]
+@@@@
+
+12-27 10:15:42.855 32591 32591 D pr_auto : --- 28 élément(s) : com.brave.browser ---
+12-27 10:15:42.855 32591 32591 D pr_auto : Lien : PR Tâches [161, 334]
+12-27 10:15:42.855 32591 32591 D pr_auto : Lien : $0.82 [569, 334]
+12-27 10:15:42.855 32591 32591 D pr_auto : Lien : Live [722, 334]
+12-27 10:15:42.855 32591 32591 D pr_auto : Bouton : Comment fonctionne cette page [855, 334]
+12-27 10:15:42.855 32591 32591 D pr_auto : Lien : Assistance [987, 334]
+12-27 10:15:42.855 32591 32591 D pr_auto : Bouton : Tri Les mieux payées [776, 658]
+12-27 10:15:42.855 32591 32591 D pr_auto : Bouton : Associer un compte [797, 821]
+12-27 10:15:42.855 32591 32591 D pr_auto : Bouton : Abonnement sur Instagram @thesavannahdan [539, 1010]
+12-27 10:15:42.855 32591 32591 D pr_auto : Bouton : Abonnement sur Instagram @getapexmena ·  [539, 1183]
+12-27 10:15:42.855 32591 32591 D pr_auto : Bouton : Abonnement sur Instagram @luis_thevoyage [539, 1356]
+12-27 10:15:42.855 32591 32591 D pr_auto : Bouton : Abonnement sur Instagram @barmancera · p [539, 1530]
+12-27 10:15:42.855 32591 32591 D pr_auto : Bouton : Abonnement sur Instagram @chilli_rides · [539, 1703]
+12-27 10:15:42.855 32591 32591 D pr_auto : Bouton : Abonnement sur Instagram @yakobusan · pl [539, 1877]
+12-27 10:15:42.856 32591 32591 D pr_auto : Lien : Accueil [119, 2158]
+12-27 10:15:42.856 32591 32591 D pr_auto : Lien : Tâches [330, 2158]
+12-27 10:15:42.856 32591 32591 D pr_auto : Lien : Mes tâches [539, 2158]
+12-27 10:15:42.856 32591 32591 D pr_auto : Lien : Portefeuille [749, 2158]
+12-27 10:15:42.856 32591 32591 D pr_auto : Lien : Plus [958, 2158]
+12-27 10:15:42.856 32591 32591 D pr_auto : Bouton : Fermer [982, 1003]
+12-27 10:15:42.856 32591 32591 D pr_auto : Bouton : Tâche suivante [539, 2139]<--------------------------
+12-27 10:15:42.856 32591 32591 D pr_auto : Bouton : La connexion est sécurisée [61, 186]
+12-27 10:15:42.856 32591 32591 D pr_auto : Bouton : Activer/désactiver les boucliers Brave [887, 186]
+12-27 10:15:42.856 32591 32591 D pr_auto : Bouton : Gérer les récompenses Brave [1002, 186]
+12-27 10:15:42.856 32591 32591 D pr_auto : Bouton : Ouvrir la page d'accueil [102, 2298]
+12-27 10:15:42.856 32591 32591 D pr_auto : Bouton : Ajouter cette page aux favoris [310, 2298]
+12-27 10:15:42.856 32591 32591 D pr_auto : Bouton : Recherche [539, 2298]
+12-27 10:15:42.856 32591 32591 D pr_auto : Bouton : Personnaliser et contrôler Brave [768, 2298]
+12-27 10:15:42.856 32591 32591 D pr_auto : Bouton : Personnaliser et contrôler Brave [977, 2298]
+
+
+ETAPE 3 : Apres appui sur Commencer s'il y a une place libre
+== Les bouton important ici ce sont : 
+@@@@
+12-27 10:18:02.803 32591 32591 D pr_auto : Bouton : Fermer [982, 1000]
+12-27 10:18:02.803 32591 32591 D pr_auto : Lien : www.instagram.com/realistmigol8ving [432, 1536] 
+12-27 10:18:02.803 32591 32591 D pr_auto : Lien : Ouvrir Instagram [829, 1536]
+12-27 10:18:02.803 32591 32591 D pr_auto : Bouton : Copier le lien [952, 1536]
+12-27 10:18:02.803 32591 32591 D pr_auto : Bouton : Annuler la tâche [304, 2159]
+12-27 10:18:02.803 32591 32591 D pr_auto : Bouton : Le lien ne fonctionne pas [706, 2159]
+@@@@
+
+12-27 10:18:02.802 32591 32591 D pr_auto : --- 30 élément(s) : com.brave.browser ---
+12-27 10:18:02.802 32591 32591 D pr_auto : Lien : PR Tâches [161, 334]
+12-27 10:18:02.802 32591 32591 D pr_auto : Lien : $0.82 [569, 334]
+12-27 10:18:02.802 32591 32591 D pr_auto : Lien : Live [722, 334]
+12-27 10:18:02.802 32591 32591 D pr_auto : Bouton : Comment fonctionne cette page [855, 334]
+12-27 10:18:02.802 32591 32591 D pr_auto : Lien : Assistance [987, 334]
+12-27 10:18:02.802 32591 32591 D pr_auto : Bouton : Tri Les mieux payées [776, 658]
+12-27 10:18:02.802 32591 32591 D pr_auto : Bouton : Associer un compte [797, 821]
+12-27 10:18:02.802 32591 32591 D pr_auto : Bouton : Abonnement sur Instagram @miss_julietago [539, 1010]
+12-27 10:18:02.802 32591 32591 D pr_auto : Bouton : Abonnement sur Instagram @imeba_mallorca [539, 1183]
+12-27 10:18:02.802 32591 32591 D pr_auto : Bouton : Abonnement sur Instagram @frank_whiskylo [539, 1356]
+12-27 10:18:02.802 32591 32591 D pr_auto : Bouton : Abonnement sur Instagram @drandrewskasko [539, 1530]
+12-27 10:18:02.802 32591 32591 D pr_auto : Lien : Accueil [119, 2158]
+12-27 10:18:02.802 32591 32591 D pr_auto : Lien : Tâches [330, 2158]
+12-27 10:18:02.802 32591 32591 D pr_auto : Lien : Mes tâches [539, 2158]
+12-27 10:18:02.802 32591 32591 D pr_auto : Lien : Portefeuille [749, 2158]
+12-27 10:18:02.803 32591 32591 D pr_auto : Lien : Plus [958, 2158]
+12-27 10:18:02.803 32591 32591 D pr_auto : Bouton : Fermer [982, 1000]
+12-27 10:18:02.803 32591 32591 D pr_auto : Lien : www.instagram.com/realistmigol8ving [432, 1536]<-------------
+12-27 10:18:02.803 32591 32591 D pr_auto : Lien : Ouvrir Instagram [829, 1536]
+12-27 10:18:02.803 32591 32591 D pr_auto : Bouton : Copier le lien [952, 1536]
+12-27 10:18:02.803 32591 32591 D pr_auto : Bouton : Annuler la tâche [304, 2159]
+12-27 10:18:02.803 32591 32591 D pr_auto : Bouton : Le lien ne fonctionne pas [706, 2159]
+12-27 10:18:02.803 32591 32591 D pr_auto : Bouton : La connexion est sécurisée [61, 186]
+12-27 10:18:02.803 32591 32591 D pr_auto : Bouton : Activer/désactiver les boucliers Brave [887, 186]
+12-27 10:18:02.803 32591 32591 D pr_auto : Bouton : Gérer les récompenses Brave [1002, 186]
+12-27 10:18:02.803 32591 32591 D pr_auto : Bouton : Ouvrir la page d'accueil [102, 2298]
+12-27 10:18:02.803 32591 32591 D pr_auto : Bouton : Ajouter cette page aux favoris [310, 2298]
+12-27 10:18:02.803 32591 32591 D pr_auto : Bouton : Recherche [539, 2298]
+12-27 10:18:02.804 32591 32591 D pr_auto : Bouton : Personnaliser et contrôler Brave [768, 2298]
+12-27 10:18:02.804 32591 32591 D pr_auto : Bouton : Personnaliser et contrôler Brave [977, 2298]
+
+ETAPE 4 : Apres appui sur le lien
+== On est rediriger vers instagram, le bouton important est le Suivre a cote de message
+@@@@
+12-27 10:18:13.226 32591 32591 D pr_auto : Bouton : Suivre [290, 868]
+12-27 10:18:13.226 32591 32591 D pr_auto : Bouton : Message [789, 868]
+@@@@ 
+12-27 10:18:13.224 32591 32591 D pr_auto : --- 17 élément(s) : com.instagram.lite ---
+12-27 10:18:13.225 32591 32591 D pr_auto : Bouton : realistmigol8ving [555, 179]
+12-27 10:18:13.225 32591 32591 D pr_auto : Bouton : 0 · publications [492, 368]
+12-27 10:18:13.225 32591 32591 D pr_auto : Bouton : 7.4 K · followers [712, 368]
+12-27 10:18:13.225 32591 32591 D pr_auto : Bouton : 141 · suivi(e)s [906, 368]
+12-27 10:18:13.225 32591 32591 D pr_auto : Bouton : Llmm 
+12-27 10:18:13.225 32591 32591 D pr_auto : GMT [540, 613]
+12-27 10:18:13.225 32591 32591 D pr_auto : Bouton : Suivi(e) par teli26abi [540, 736]
+12-27 10:18:13.225 32591 32591 D pr_auto : Lien : Suivi(e) par  [606, 741]
+12-27 10:18:13.225 32591 32591 D pr_auto : Lien : teli26abi [606, 741]
+12-27 10:18:13.225 32591 32591 D pr_auto : Lien : Suivi(e) par  [256, 741]
+12-27 10:18:13.225 32591 32591 D pr_auto : Bouton : Suivi(e) par  [256, 741]
+12-27 10:18:13.226 32591 32591 D pr_auto : Lien : teli26abi [402, 741]
+12-27 10:18:13.226 32591 32591 D pr_auto : Bouton : teli26abi [402, 741]
+12-27 10:18:13.226 32591 32591 D pr_auto : Bouton : Suivre [290, 868]<-------------------
+12-27 10:18:13.226 32591 32591 D pr_auto : Bouton : Message [789, 868]
+12-27 10:18:13.226 32591 32591 D pr_auto : Bouton : Publications [180, 1284]
+12-27 10:18:13.226 32591 32591 D pr_auto : Bouton : Republications [540, 1284]
+12-27 10:18:13.226 32591 32591 D pr_auto : Bouton : Identifié(e) [900, 1284]
+
+ETAPE 5 : Apres appui sur Suivre
+== Ici le bouton a changer en Suivi(e)
+@@@@
+12-27 10:18:48.064 32591 32591 D pr_auto : Bouton : Suivi(e) [290, 868]
+12-27 10:18:48.064 32591 32591 D pr_auto : Bouton : Message [789, 868]
+@@@@
+
+12-27 10:18:48.062 32591 32591 D pr_auto : --- 18 élément(s) : com.instagram.lite ---
+12-27 10:18:48.063 32591 32591 D pr_auto : Bouton : realistmigol8ving [504, 179]
+12-27 10:18:48.063 32591 32591 D pr_auto : Bouton : Notifications [927, 179]
+12-27 10:18:48.063 32591 32591 D pr_auto : Bouton : 0 · publications [492, 368]
+12-27 10:18:48.063 32591 32591 D pr_auto : Bouton : 7.4 K · followers [712, 368]
+12-27 10:18:48.063 32591 32591 D pr_auto : Bouton : 141 · suivi(e)s [906, 368]
+12-27 10:18:48.063 32591 32591 D pr_auto : Bouton : Llmm 
+12-27 10:18:48.063 32591 32591 D pr_auto : GMT [540, 613]
+12-27 10:18:48.063 32591 32591 D pr_auto : Bouton : Suivi(e) par teli26abi [540, 736]
+12-27 10:18:48.063 32591 32591 D pr_auto : Lien : Suivi(e) par  [606, 741]
+12-27 10:18:48.064 32591 32591 D pr_auto : Lien : teli26abi [606, 741]
+12-27 10:18:48.064 32591 32591 D pr_auto : Lien : Suivi(e) par  [256, 741]
+12-27 10:18:48.064 32591 32591 D pr_auto : Bouton : Suivi(e) par  [256, 741]
+12-27 10:18:48.064 32591 32591 D pr_auto : Lien : teli26abi [402, 741]
+12-27 10:18:48.064 32591 32591 D pr_auto : Bouton : teli26abi [402, 741]
+12-27 10:18:48.064 32591 32591 D pr_auto : Bouton : Suivi(e) [290, 868]<-------------------
+12-27 10:18:48.064 32591 32591 D pr_auto : Bouton : Message [789, 868]
+12-27 10:18:48.064 32591 32591 D pr_auto : Bouton : Publications [180, 1284]
+12-27 10:18:48.064 32591 32591 D pr_auto : Bouton : Republications [540, 1284]
+12-27 10:18:48.064 32591 32591 D pr_auto : Bouton : Identifié(e) [900, 1284]
+
+
+ETAPE 6 : Retoure sur brave
+== Le bouton important ici c'est : On dois appuyer dessus
+@@@@
+12-27 10:19:03.237 32591 32591 D pr_auto : Bouton : Vérifier mon abonnement [539, 2027]
+@@@@
+
+12-27 10:19:03.236 32591 32591 D pr_auto : --- 31 élément(s) : com.brave.browser ---
+12-27 10:19:03.236 32591 32591 D pr_auto : Lien : PR Tâches [161, 334]
+12-27 10:19:03.236 32591 32591 D pr_auto : Lien : $0.82 [569, 334]
+12-27 10:19:03.236 32591 32591 D pr_auto : Lien : Live [722, 334]
+12-27 10:19:03.236 32591 32591 D pr_auto : Bouton : Comment fonctionne cette page [855, 334]
+12-27 10:19:03.236 32591 32591 D pr_auto : Lien : Assistance [987, 334]
+12-27 10:19:03.236 32591 32591 D pr_auto : Bouton : Tri Les mieux payées [776, 658]
+12-27 10:19:03.236 32591 32591 D pr_auto : Bouton : Associer un compte [797, 821]
+12-27 10:19:03.236 32591 32591 D pr_auto : Bouton : Abonnement sur Instagram @miss_julietago [539, 1010]
+12-27 10:19:03.236 32591 32591 D pr_auto : Bouton : Abonnement sur Instagram @imeba_mallorca [539, 1183]
+12-27 10:19:03.236 32591 32591 D pr_auto : Bouton : Abonnement sur Instagram @frank_whiskylo [539, 1356]
+12-27 10:19:03.236 32591 32591 D pr_auto : Bouton : Abonnement sur Instagram @drandrewskasko [539, 1530]
+12-27 10:19:03.236 32591 32591 D pr_auto : Lien : Accueil [119, 2158]
+12-27 10:19:03.236 32591 32591 D pr_auto : Lien : Tâches [330, 2158]
+12-27 10:19:03.237 32591 32591 D pr_auto : Lien : Mes tâches [539, 2158]
+12-27 10:19:03.237 32591 32591 D pr_auto : Lien : Portefeuille [749, 2158]
+12-27 10:19:03.237 32591 32591 D pr_auto : Lien : Plus [958, 2158]
+12-27 10:19:03.237 32591 32591 D pr_auto : Bouton : Fermer [982, 1000]
+12-27 10:19:03.237 32591 32591 D pr_auto : Lien : www.instagram.com/realistmigol8ving [432, 1536]
+12-27 10:19:03.237 32591 32591 D pr_auto : Lien : Ouvrir Instagram [829, 1536]
+12-27 10:19:03.237 32591 32591 D pr_auto : Bouton : Copier le lien [952, 1536]
+12-27 10:19:03.237 32591 32591 D pr_auto : Bouton : Vérifier mon abonnement [539, 2027]<-------------------
+12-27 10:19:03.237 32591 32591 D pr_auto : Bouton : Annuler la tâche [304, 2159]
+12-27 10:19:03.237 32591 32591 D pr_auto : Bouton : Le lien ne fonctionne pas [706, 2159]
+12-27 10:19:03.237 32591 32591 D pr_auto : Bouton : La connexion est sécurisée [61, 186]
+12-27 10:19:03.237 32591 32591 D pr_auto : Bouton : Activer/désactiver les boucliers Brave [887, 186]
+12-27 10:19:03.237 32591 32591 D pr_auto : Bouton : Gérer les récompenses Brave [1002, 186]
+12-27 10:19:03.237 32591 32591 D pr_auto : Bouton : Ouvrir la page d'accueil [102, 2298]
+12-27 10:19:03.237 32591 32591 D pr_auto : Bouton : Ajouter cette page aux favoris [310, 2298]
+12-27 10:19:03.237 32591 32591 D pr_auto : Bouton : Recherche [539, 2298]
+12-27 10:19:03.237 32591 32591 D pr_auto : Bouton : Personnaliser et contrôler Brave [768, 2298]
+12-27 10:19:03.237 32591 32591 D pr_auto : Bouton : Personnaliser et contrôler Brave [977, 2298]
+
+
+ETAPE 7 : Apres appui sur Verification 
+== Le bouton important ici c'est :
+@@@@
+12-27 10:19:17.241 32591 32591 D pr_auto : Bouton : Fermer [982, 1500]
+12-27 10:19:17.241 32591 32591 D pr_auto : Bouton : Tâche suivante [539, 1997]
+@@@@
+
+Apres ca, soit on reviens a l'etape 2 et on continus a partie de là, 
+soit on retourne sur l'etape 1 (liste des taches vide) et on actualise la page.
+
+12-27 10:19:17.240 32591 32591 D pr_auto : --- 27 élément(s) : com.brave.browser ---
+12-27 10:19:17.240 32591 32591 D pr_auto : Lien : PR Tâches [161, 334]
+12-27 10:19:17.240 32591 32591 D pr_auto : Lien : $0.82 [569, 334]
+12-27 10:19:17.240 32591 32591 D pr_auto : Lien : Live [722, 334]
+12-27 10:19:17.240 32591 32591 D pr_auto : Bouton : Comment fonctionne cette page [855, 334]
+12-27 10:19:17.240 32591 32591 D pr_auto : Lien : Assistance [987, 334]
+12-27 10:19:17.240 32591 32591 D pr_auto : Bouton : Tri Les mieux payées [776, 658]
+12-27 10:19:17.240 32591 32591 D pr_auto : Bouton : Associer un compte [797, 821]
+12-27 10:19:17.240 32591 32591 D pr_auto : Bouton : Abonnement sur Instagram @masha_09_26 ·  [539, 1010]
+12-27 10:19:17.240 32591 32591 D pr_auto : Bouton : Abonnement sur Instagram @arbeef_app · p [539, 1183]
+12-27 10:19:17.240 32591 32591 D pr_auto : Bouton : Abonnement sur Instagram @tasteofthanjav [539, 1356]
+12-27 10:19:17.240 32591 32591 D pr_auto : Bouton : Abonnement sur Instagram @marcos2xkx · p [539, 1530]
+12-27 10:19:17.241 32591 32591 D pr_auto : Lien : Accueil [119, 2158]
+12-27 10:19:17.241 32591 32591 D pr_auto : Lien : Tâches [330, 2158]
+12-27 10:19:17.241 32591 32591 D pr_auto : Lien : Mes tâches [539, 2158]
+12-27 10:19:17.241 32591 32591 D pr_auto : Lien : Portefeuille [749, 2158]
+12-27 10:19:17.241 32591 32591 D pr_auto : Lien : Plus [958, 2158]
+12-27 10:19:17.241 32591 32591 D pr_auto : Bouton : Fermer [982, 1500]
+12-27 10:19:17.241 32591 32591 D pr_auto : Bouton : Tâche suivante [539, 1997]<-------------------
+12-27 10:19:17.241 32591 32591 D pr_auto : Lien : Ouvrir « Mes tâches » [539, 2145]
+12-27 10:19:17.241 32591 32591 D pr_auto : Bouton : La connexion est sécurisée [61, 186]
+12-27 10:19:17.241 32591 32591 D pr_auto : Bouton : Activer/désactiver les boucliers Brave [887, 186]
+12-27 10:19:17.241 32591 32591 D pr_auto : Bouton : Gérer les récompenses Brave [1002, 186]
+12-27 10:19:17.241 32591 32591 D pr_auto : Bouton : Ouvrir la page d'accueil [102, 2298]
+12-27 10:19:17.241 32591 32591 D pr_auto : Bouton : Ajouter cette page aux favoris [310, 2298]
+12-27 10:19:17.241 32591 32591 D pr_auto : Bouton : Recherche [539, 2298]
+12-27 10:19:17.241 32591 32591 D pr_auto : Bouton : Personnaliser et contrôler Brave [768, 2298]
+12-27 10:19:17.242 32591 32591 D pr_auto : Bouton : Personnaliser et contrôler Brave [977, 2298]
 
 
 
-ETAPE 2
-12-26 10:51:17.289 18916 18916 D pr_auto : --- 33 élément(s) : com.brave.browser ---
-12-26 10:51:17.291 18916 18916 D pr_auto : Lien : PR Tâches [161, 334]
-12-26 10:51:17.291 18916 18916 D pr_auto : Lien : $0.45 [569, 334]
-12-26 10:51:17.292 18916 18916 D pr_auto : Lien : Live [722, 334]
-12-26 10:51:17.292 18916 18916 D pr_auto : Bouton : Comment fonctionne cette page [855, 334]
-12-26 10:51:17.292 18916 18916 D pr_auto : Lien : Assistance [987, 334]
-12-26 10:51:17.292 18916 18916 D pr_auto : Bouton : Type Abonnements [301, 658]
-12-26 10:51:17.293 18916 18916 D pr_auto : Bouton : Tri Les mieux payées [776, 658]
-12-26 10:51:17.293 18916 18916 D pr_auto : Bouton : Associer un compte [797, 821]
-12-26 10:51:17.293 18916 18916 D pr_auto : Bouton : Abonnement sur Instagram @probluhky · pl [539, 1010]
-12-26 10:51:17.294 18916 18916 D pr_auto : Bouton : Abonnement sur Instagram @ninakoltchitsk [539, 1183]
-12-26 10:51:17.294 18916 18916 D pr_auto : Bouton : Abonnement sur Instagram @abarthmicigree [539, 1356]
-12-26 10:51:17.295 18916 18916 D pr_auto : Bouton : Abonnement sur Instagram @parakeetcafe · [539, 1530]
-12-26 10:51:17.295 18916 18916 D pr_auto : Bouton : Abonnement sur Instagram @joellebitar ·  [539, 1703]
-12-26 10:51:17.296 18916 18916 D pr_auto : Bouton : Abonnement sur Instagram @qdksfsf · plac [539, 1877]
-12-26 10:51:17.296 18916 18916 D pr_auto : Bouton : Abonnement sur Instagram @qahdfsfs · pla [539, 2050]
-12-26 10:51:17.296 18916 18916 D pr_auto : Bouton : Abonnement sur Instagram @qqskkfdds · pl [539, 2185]
-12-26 10:51:17.297 18916 18916 D pr_auto : Lien : Accueil [119, 2158]
-12-26 10:51:17.297 18916 18916 D pr_auto : Lien : Tâches [330, 2158]
-12-26 10:51:17.297 18916 18916 D pr_auto : Lien : Mes tâches [539, 2158]
-12-26 10:51:17.297 18916 18916 D pr_auto : Lien : Portefeuille [749, 2158]
-12-26 10:51:17.297 18916 18916 D pr_auto : Lien : Plus [958, 2158]
-12-26 10:51:17.298 18916 18916 D pr_auto : Bouton : Fermer [982, 1189]
-12-26 10:51:17.298 18916 18916 D pr_auto : Bouton : Commencer · $0.0019 [539, 2139]
-12-26 10:51:17.298 18916 18916 D pr_auto : Cliquable : La connexion est sécurisée [61, 186]
-12-26 10:51:17.298 18916 18916 D pr_auto : Champ : Rechercher sur Brave ou saisir une URL [476, 186]
-12-26 10:51:17.299 18916 18916 D pr_auto : Bouton : Activer/désactiver les boucliers Brave [887, 186]
-12-26 10:51:17.299 18916 18916 D pr_auto : Bouton : Gérer les récompenses Brave [1002, 186]
-12-26 10:51:17.299 18916 18916 D pr_auto : Cliquable : tab_group_ui_container [540, 2288]
-12-26 10:51:17.299 18916 18916 D pr_auto : Bouton : Ouvrir la page d'accueil [102, 2298]
-12-26 10:51:17.300 18916 18916 D pr_auto : Bouton : Ajouter cette page aux favoris [310, 2298]
-12-26 10:51:17.300 18916 18916 D pr_auto : Bouton : Recherche [539, 2298]
-12-26 10:51:17.300 18916 18916 D pr_auto : Bouton : Personnaliser et contrôler Brave [768, 2298]
-12-26 10:51:17.300 18916 18916 D pr_auto : Cliquable : Personnaliser et contrôler Brave [977, 2298]
 
-
-
-ETAPE 3
-12-26 10:51:28.500 18916 18916 D pr_auto : --- 38 élément(s) : com.brave.browser ---
-12-26 10:51:28.501 18916 18916 D pr_auto : Lien : PR Tâches [161, 334]
-12-26 10:51:28.501 18916 18916 D pr_auto : Lien : $0.45 [569, 334]
-12-26 10:51:28.502 18916 18916 D pr_auto : Lien : Live [722, 334]
-12-26 10:51:28.502 18916 18916 D pr_auto : Bouton : Comment fonctionne cette page [855, 334]
-12-26 10:51:28.502 18916 18916 D pr_auto : Lien : Assistance [987, 334]
-12-26 10:51:28.502 18916 18916 D pr_auto : Bouton : Type Abonnements [301, 658]
-12-26 10:51:28.503 18916 18916 D pr_auto : Bouton : Tri Les mieux payées [776, 658]
-12-26 10:51:28.503 18916 18916 D pr_auto : Bouton : Associer un compte [797, 821]
-12-26 10:51:28.503 18916 18916 D pr_auto : Bouton : Abonnement sur Instagram @probluhky · pl [539, 1010]
-12-26 10:51:28.503 18916 18916 D pr_auto : Bouton : Abonnement sur Instagram @abarthmicigree [539, 1183]
-12-26 10:51:28.503 18916 18916 D pr_auto : Bouton : Abonnement sur Instagram @parakeetcafe · [539, 1356]
-12-26 10:51:28.504 18916 18916 D pr_auto : Bouton : Abonnement sur Instagram @joellebitar ·  [539, 1530]
-12-26 10:51:28.504 18916 18916 D pr_auto : Bouton : Abonnement sur Instagram @qdksfsf · plac [539, 1703]
-12-26 10:51:28.504 18916 18916 D pr_auto : Bouton : Abonnement sur Instagram @qahdfsfs · pla [539, 1877]
-12-26 10:51:28.504 18916 18916 D pr_auto : Bouton : Abonnement sur Instagram @qqskkfdds · pl [539, 2050]
-12-26 10:51:28.505 18916 18916 D pr_auto : Bouton : Abonnement sur Instagram @angieneth_pine [539, 2185]
-12-26 10:51:28.505 18916 18916 D pr_auto : Lien : Accueil [119, 2158]
-12-26 10:51:28.505 18916 18916 D pr_auto : Lien : Tâches [330, 2158]
-12-26 10:51:28.505 18916 18916 D pr_auto : Lien : Mes tâches [539, 2158]
-12-26 10:51:28.505 18916 18916 D pr_auto : Lien : Portefeuille [749, 2158]
-12-26 10:51:28.506 18916 18916 D pr_auto : Lien : Plus [958, 2158]
-12-26 10:51:28.506 18916 18916 D pr_auto : Bouton : Fermer [982, 1000]
-12-26 10:51:28.506 18916 18916 D pr_auto : Lien : www.instagram.com/ninakoltchitskaia [295, 1536]
-12-26 10:51:28.506 18916 18916 D pr_auto : Lien : Ouvrir Instagram [692, 1536]
-12-26 10:51:28.506 18916 18916 D pr_auto : Bouton : Copier le lien [952, 1536]
-12-26 10:51:28.507 18916 18916 D pr_auto : Bouton : Vérifier mon abonnement [539, 2027]
-12-26 10:51:28.507 18916 18916 D pr_auto : Bouton : Annuler la tâche [304, 2159]
-12-26 10:51:28.507 18916 18916 D pr_auto : Bouton : Le lien ne fonctionne pas [706, 2159]
-12-26 10:51:28.508 18916 18916 D pr_auto : Cliquable : La connexion est sécurisée [61, 186]
-12-26 10:51:28.508 18916 18916 D pr_auto : Champ : Rechercher sur Brave ou saisir une URL [476, 186]
-12-26 10:51:28.508 18916 18916 D pr_auto : Bouton : Activer/désactiver les boucliers Brave [887, 186]
-12-26 10:51:28.508 18916 18916 D pr_auto : Bouton : Gérer les récompenses Brave [1002, 186]
-12-26 10:51:28.509 18916 18916 D pr_auto : Cliquable : tab_group_ui_container [540, 2288]
-12-26 10:51:28.509 18916 18916 D pr_auto : Bouton : Ouvrir la page d'accueil [102, 2298]
-12-26 10:51:28.509 18916 18916 D pr_auto : Bouton : Ajouter cette page aux favoris [310, 2298]
-12-26 10:51:28.509 18916 18916 D pr_auto : Bouton : Recherche [539, 2298]
-12-26 10:51:28.509 18916 18916 D pr_auto : Bouton : Personnaliser et contrôler Brave [768, 2298]
-12-26 10:51:28.510 18916 18916 D pr_auto : Cliquable : Personnaliser et contrôler Brave [977, 2298]
-
-
-ETAPE 4
-12-26 10:52:06.143 18916 18916 D pr_auto : --- 34 élément(s) : com.instagram.lite ---
-12-26 10:52:06.145 18916 18916 D pr_auto : Cliquable : ViewGroup [66, 179]
-12-26 10:52:06.145 18916 18916 D pr_auto : Cliquable : ninakoltchitskaia [555, 179]
-12-26 10:52:06.146 18916 18916 D pr_auto : Cliquable : ViewGroup [1029, 179]
-12-26 10:52:06.146 18916 18916 D pr_auto : Cliquable : 1.5 K · publications [492, 368]
-12-26 10:52:06.147 18916 18916 D pr_auto : Cliquable : 284 K · followers [712, 368]
-12-26 10:52:06.147 18916 18916 D pr_auto : Cliquable : 792 · suivi(e)s [906, 368]
-12-26 10:52:06.147 18916 18916 D pr_auto : Cliquable : ᴘᴀɪɴᴛɪɴɢs 
-12-26 10:52:06.147 18916 18916 D pr_auto : 𝘴𝘵𝘶𝘥𝘪𝘰 @poush
-12-26 10:52:06.147 18916 18916 D pr_auto : 𝘳𝘰𝘮𝘢𝘯𝘤𝘦 @theminuteafte [540, 689]
-12-26 10:52:06.147 18916 18916 D pr_auto : Lien : @poush [230, 699]
-12-26 10:52:06.148 18916 18916 D pr_auto : Lien : @theminuteafter [230, 699]
-12-26 10:52:06.148 18916 18916 D pr_auto : Lien : @poush [194, 700]
-12-26 10:52:06.148 18916 18916 D pr_auto : Bouton : @poush [194, 700]
-12-26 10:52:06.148 18916 18916 D pr_auto : Lien : @theminuteafter [302, 754]
-12-26 10:52:06.148 18916 18916 D pr_auto : Bouton : @theminuteafter [302, 754]
-12-26 10:52:06.149 18916 18916 D pr_auto : Cliquable : Suivre [265, 884]
-12-26 10:52:06.149 18916 18916 D pr_auto : Cliquable : Message [713, 884]
-12-26 10:52:06.149 18916 18916 D pr_auto : Cliquable : ViewGroup [998, 884]
-12-26 10:52:06.149 18916 18916 D pr_auto : Cliquable : Une danse lente [143, 1097]
-12-26 10:52:06.149 18916 18916 D pr_auto : Cliquable : Lune [378, 1097]
-12-26 10:52:06.150 18916 18916 D pr_auto : Cliquable : 🎨26 [613, 1097]
-12-26 10:52:06.150 18916 18916 D pr_auto : Cliquable : Poush 26 [848, 1097]
-12-26 10:52:06.150 18916 18916 D pr_auto : Cliquable : memoire du vent [1010, 1097]
-12-26 10:52:06.150 18916 18916 D pr_auto : Bouton : Publications [135, 1300]
-12-26 10:52:06.150 18916 18916 D pr_auto : Bouton : Reels [405, 1300]
-12-26 10:52:06.151 18916 18916 D pr_auto : Bouton : Republications [675, 1300]
-12-26 10:52:06.151 18916 18916 D pr_auto : Bouton : Identifié(e) [945, 1300]
-12-26 10:52:06.151 18916 18916 D pr_auto : Cliquable : ViewGroup [180, 1596]
-12-26 10:52:06.151 18916 18916 D pr_auto : Cliquable : ViewGroup [540, 1596]
-12-26 10:52:06.151 18916 18916 D pr_auto : Cliquable : ViewGroup [900, 1596]
-12-26 10:52:06.152 18916 18916 D pr_auto : Cliquable : ViewGroup [180, 2076]
-12-26 10:52:06.152 18916 18916 D pr_auto : Cliquable : ViewGroup [540, 2076]
-12-26 10:52:06.152 18916 18916 D pr_auto : Cliquable : ViewGroup [900, 2076]
-12-26 10:52:06.152 18916 18916 D pr_auto : Cliquable : ViewGroup [180, 2337]
-12-26 10:52:06.152 18916 18916 D pr_auto : Cliquable : ViewGroup [540, 2337]
-12-26 10:52:06.153 18916 18916 D pr_auto : Cliquable : ViewGroup [900, 2337]
-
-
-VERIFICATION ETAPE 4
-12-26 10:52:25.638 18916 18916 D pr_auto : --- 38 élément(s) : com.instagram.lite ---
-12-26 10:52:25.639 18916 18916 D pr_auto : Cliquable : ViewGroup [66, 179]
-12-26 10:52:25.639 18916 18916 D pr_auto : Cliquable : ninakoltchitskaia [504, 179]
-12-26 10:52:25.640 18916 18916 D pr_auto : Bouton : Notifications [927, 179]
-12-26 10:52:25.640 18916 18916 D pr_auto : Cliquable : ViewGroup [1029, 179]
-12-26 10:52:25.640 18916 18916 D pr_auto : Cliquable : 1.5 K · publications [492, 368]
-12-26 10:52:25.640 18916 18916 D pr_auto : Cliquable : 284 K · followers [712, 368]
-12-26 10:52:25.641 18916 18916 D pr_auto : Cliquable : 792 · suivi(e)s [906, 368]
-12-26 10:52:25.641 18916 18916 D pr_auto : Cliquable : ᴘᴀɪɴᴛɪɴɢs 
-12-26 10:52:25.641 18916 18916 D pr_auto : 𝘴𝘵𝘶𝘥𝘪𝘰 @poush
-12-26 10:52:25.641 18916 18916 D pr_auto : 𝘳𝘰𝘮𝘢𝘯𝘤𝘦 @theminuteafte [540, 689]
-12-26 10:52:25.641 18916 18916 D pr_auto : Lien : @poush [230, 699]
-12-26 10:52:25.641 18916 18916 D pr_auto : Lien : @theminuteafter [230, 699]
-12-26 10:52:25.642 18916 18916 D pr_auto : Lien : @poush [194, 700]
-12-26 10:52:25.642 18916 18916 D pr_auto : Bouton : @poush [194, 700]
-12-26 10:52:25.642 18916 18916 D pr_auto : Lien : @theminuteafter [302, 754]
-12-26 10:52:25.642 18916 18916 D pr_auto : Bouton : @theminuteafter [302, 754]
-12-26 10:52:25.643 18916 18916 D pr_auto : Cliquable : Suivi(e) [265, 884]
-12-26 10:52:25.643 18916 18916 D pr_auto : Cliquable : Message [713, 884]
-12-26 10:52:25.643 18916 18916 D pr_auto : Cliquable : ViewGroup [998, 884]
-12-26 10:52:25.643 18916 18916 D pr_auto : Cliquable : Voir tout [986, 975]
-12-26 10:52:25.644 18916 18916 D pr_auto : Bouton : hauteville_paris [224, 1300]
-12-26 10:52:25.644 18916 18916 D pr_auto : Bouton : Hide suggested user [397, 1050]
-12-26 10:52:25.644 18916 18916 D pr_auto : Cliquable : Suivre [224, 1504]
-12-26 10:52:25.644 18916 18916 D pr_auto : Bouton : tiffanybouelle [652, 1300]
-12-26 10:52:25.644 18916 18916 D pr_auto : Bouton : Hide suggested user [825, 1050]
-12-26 10:52:25.645 18916 18916 D pr_auto : Cliquable : Suivre [652, 1504]
-12-26 10:52:25.645 18916 18916 D pr_auto : Bouton : alicepilate [968, 1300]
-12-26 10:52:25.645 18916 18916 D pr_auto : Cliquable : Suivre [988, 1504]
-12-26 10:52:25.645 18916 18916 D pr_auto : Cliquable : Une danse lente [143, 1728]
-12-26 10:52:25.646 18916 18916 D pr_auto : Cliquable : Lune [378, 1728]
-12-26 10:52:25.646 18916 18916 D pr_auto : Cliquable : 🎨26 [613, 1728]
-12-26 10:52:25.646 18916 18916 D pr_auto : Cliquable : Poush 26 [848, 1728]
-12-26 10:52:25.646 18916 18916 D pr_auto : Cliquable : memoire du vent [1010, 1728]
-12-26 10:52:25.646 18916 18916 D pr_auto : Bouton : Publications [135, 1931]
-12-26 10:52:25.647 18916 18916 D pr_auto : Bouton : Reels [405, 1931]
-12-26 10:52:25.647 18916 18916 D pr_auto : Bouton : Republications [675, 1931]
-12-26 10:52:25.647 18916 18916 D pr_auto : Bouton : Identifié(e) [945, 1931]
-12-26 10:52:25.647 18916 18916 D pr_auto : Cliquable : ViewGroup [180, 2173]
-12-26 10:52:25.647 18916 18916 D pr_auto : Cliquable : ViewGroup [540, 2173]
-12-26 10:52:25.648 18916 18916 D pr_auto : Cliquable : ViewGroup [900, 2173]
-
-
-
-ETAPE RETOUR SUR BRAVE -> APPUI VERIFIER MON ABONNEMENT (nomBoutonRetourBrave)
-
-
-
-ETAPE PASSER AU TACHE SUIVANT (nomBoutonFinal)
-12-26 10:54:41.046 18916 18916 D pr_auto : --- 31 élément(s) : com.brave.browser ---
-12-26 10:54:41.048 18916 18916 D pr_auto : Lien : PR Tâches [161, 334]
-12-26 10:54:41.049 18916 18916 D pr_auto : Lien : $0.45 [569, 334]
-12-26 10:54:41.049 18916 18916 D pr_auto : Lien : Live [722, 334]
-12-26 10:54:41.049 18916 18916 D pr_auto : Bouton : Comment fonctionne cette page [855, 334]
-12-26 10:54:41.050 18916 18916 D pr_auto : Lien : Assistance [987, 334]
-12-26 10:54:41.050 18916 18916 D pr_auto : Bouton : Type Abonnements [301, 658]
-12-26 10:54:41.050 18916 18916 D pr_auto : Bouton : Tri Les mieux payées [776, 658]
-12-26 10:54:41.051 18916 18916 D pr_auto : Bouton : Associer un compte [797, 821]
-12-26 10:54:41.051 18916 18916 D pr_auto : Bouton : Abonnement sur Instagram @jaco_bebop · p [539, 1010]
-12-26 10:54:41.052 18916 18916 D pr_auto : Bouton : Abonnement sur Instagram @yejuni503 · pl [539, 1183]
-12-26 10:54:41.052 18916 18916 D pr_auto : Bouton : Abonnement sur Instagram @Debbierbeck ·  [539, 1356]
-12-26 10:54:41.052 18916 18916 D pr_auto : Bouton : Abonnement sur Instagram @patrick.sta90  [539, 1530]
-12-26 10:54:41.052 18916 18916 D pr_auto : Bouton : Abonnement sur Instagram @revoro_motors  [539, 1703]
-12-26 10:54:41.053 18916 18916 D pr_auto : Lien : Accueil [119, 2158]
-12-26 10:54:41.053 18916 18916 D pr_auto : Lien : Tâches [330, 2158]
-12-26 10:54:41.053 18916 18916 D pr_auto : Lien : Mes tâches [539, 2158]
-12-26 10:54:41.053 18916 18916 D pr_auto : Lien : Portefeuille [749, 2158]
-12-26 10:54:41.054 18916 18916 D pr_auto : Lien : Plus [958, 2158]
-12-26 10:54:41.054 18916 18916 D pr_auto : Bouton : Fermer [982, 1500]
-12-26 10:54:41.054 18916 18916 D pr_auto : Bouton : Tâche suivante [539, 1997]
-12-26 10:54:41.055 18916 18916 D pr_auto : Lien : Ouvrir « Mes tâches » [539, 2145]
-12-26 10:54:41.055 18916 18916 D pr_auto : Cliquable : La connexion est sécurisée [61, 186]
-12-26 10:54:41.055 18916 18916 D pr_auto : Champ : Rechercher sur Brave ou saisir une URL [476, 186]
-12-26 10:54:41.055 18916 18916 D pr_auto : Bouton : Activer/désactiver les boucliers Brave [887, 186]
-12-26 10:54:41.056 18916 18916 D pr_auto : Bouton : Gérer les récompenses Brave [1002, 186]
-12-26 10:54:41.056 18916 18916 D pr_auto : Cliquable : tab_group_ui_container [540, 2288]
-12-26 10:54:41.056 18916 18916 D pr_auto : Bouton : Ouvrir la page d'accueil [102, 2298]
-12-26 10:54:41.056 18916 18916 D pr_auto : Bouton : Ajouter cette page aux favoris [310, 2298]
-12-26 10:54:41.056 18916 18916 D pr_auto : Bouton : Recherche [539, 2298]
-12-26 10:54:41.057 18916 18916 D pr_auto : Bouton : Personnaliser et contrôler Brave [768, 2298]
-12-26 10:54:41.057 18916 18916 D pr_auto : Cliquable : Personnaliser et contrôler Brave [977, 2298]
-
-
-
-ETAPE 2 (APRES APPUI nomBoutonFinal)
-12-26 10:55:09.608 18916 18916 D pr_auto : --- 30 élément(s) : com.brave.browser ---
-12-26 10:55:09.609 18916 18916 D pr_auto : Lien : PR Tâches [161, 334]
-12-26 10:55:09.609 18916 18916 D pr_auto : Lien : $0.45 [569, 334]
-12-26 10:55:09.609 18916 18916 D pr_auto : Lien : Live [722, 334]
-12-26 10:55:09.610 18916 18916 D pr_auto : Bouton : Comment fonctionne cette page [855, 334]
-12-26 10:55:09.610 18916 18916 D pr_auto : Lien : Assistance [987, 334]
-12-26 10:55:09.611 18916 18916 D pr_auto : Bouton : Type Abonnements [301, 658]
-12-26 10:55:09.611 18916 18916 D pr_auto : Bouton : Tri Les mieux payées [776, 658]
-12-26 10:55:09.611 18916 18916 D pr_auto : Bouton : Associer un compte [797, 821]
-12-26 10:55:09.612 18916 18916 D pr_auto : Bouton : Abonnement sur Instagram @jaco_bebop · p [539, 1010]
-12-26 10:55:09.612 18916 18916 D pr_auto : Bouton : Abonnement sur Instagram @yejuni503 · pl [539, 1183]
-12-26 10:55:09.612 18916 18916 D pr_auto : Bouton : Abonnement sur Instagram @Debbierbeck ·  [539, 1356]
-12-26 10:55:09.613 18916 18916 D pr_auto : Bouton : Abonnement sur Instagram @patrick.sta90  [539, 1530]
-12-26 10:55:09.613 18916 18916 D pr_auto : Bouton : Abonnement sur Instagram @revoro_motors  [539, 1703]
-12-26 10:55:09.613 18916 18916 D pr_auto : Lien : Accueil [119, 2158]
-12-26 10:55:09.613 18916 18916 D pr_auto : Lien : Tâches [330, 2158]
-12-26 10:55:09.614 18916 18916 D pr_auto : Lien : Mes tâches [539, 2158]
-12-26 10:55:09.614 18916 18916 D pr_auto : Lien : Portefeuille [749, 2158]
-12-26 10:55:09.614 18916 18916 D pr_auto : Lien : Plus [958, 2158]
-12-26 10:55:09.615 18916 18916 D pr_auto : Bouton : Fermer [982, 1189]
-12-26 10:55:09.615 18916 18916 D pr_auto : Bouton : Commencer · $0.0021 [539, 2139]
-12-26 10:55:09.615 18916 18916 D pr_auto : Cliquable : La connexion est sécurisée [61, 186]
-12-26 10:55:09.615 18916 18916 D pr_auto : Champ : Rechercher sur Brave ou saisir une URL [476, 186]
-12-26 10:55:09.615 18916 18916 D pr_auto : Bouton : Activer/désactiver les boucliers Brave [887, 186]
-12-26 10:55:09.616 18916 18916 D pr_auto : Bouton : Gérer les récompenses Brave [1002, 186]
-12-26 10:55:09.616 18916 18916 D pr_auto : Cliquable : tab_group_ui_container [540, 2288]
-12-26 10:55:09.616 18916 18916 D pr_auto : Bouton : Ouvrir la page d'accueil [102, 2298]
-12-26 10:55:09.616 18916 18916 D pr_auto : Bouton : Ajouter cette page aux favoris [310, 2298]
-12-26 10:55:09.617 18916 18916 D pr_auto : Bouton : Recherche [539, 2298]
-12-26 10:55:09.617 18916 18916 D pr_auto : Bouton : Personnaliser et contrôler Brave [768, 2298]
-12-26 10:55:09.617 18916 18916 D pr_auto : Cliquable : Personnaliser et contrôler Brave [977, 2298]
 
 
 BOUTON : 

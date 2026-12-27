@@ -24,6 +24,9 @@ class MainActivity : FlutterActivity() {
                         result.error("NO_OVERLAY", "Permission overlay manquante", null)
                     }
                 }
+                "getCompteur" -> {
+                    result.success(ServiceAccessibilite.compteur.toString())
+                }   
                 "demanderOverlay" -> {
                     val intent = Intent(
                         Settings.ACTION_MANAGE_OVERLAY_PERMISSION,

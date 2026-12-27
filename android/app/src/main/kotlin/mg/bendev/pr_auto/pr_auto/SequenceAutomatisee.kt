@@ -4,38 +4,46 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
+import kotlin.math.abs
 
 class SequenceAutomatisee(private val service: ServiceAccessibilite) {
 
     // ==================== CONFIGURATION ====================
     private val lienBrave = "https://pr.social/tasks"
 
-    private val nomBoutonEtape2 = "Abonnement sur Instagram*"
-    private val nomBoutonEtape3 = "Commencer*"
-    private val nomBoutonEtape4Principal = "www.instagram.com/*"
-    private val nomBoutonEtape4Secours = "Tâche suivante*"
-    private val nomBoutonAutreApp = "Suivre"
-    private val nomBoutonVerification = "Suivi(e)"
-    private val nomBoutonRetourBrave = "Vérifier mon abonnement*"
-    private val nomBoutonFinal = "Tâche suivante*"
+    private val prefixeTache = "Abonnement sur Instagram"
+    private val prefixeCommencer = "Commencer"
+    private val nomTacheSuivante = "Tâche suivante"
+    private val prefixeLienInsta = "www.instagram.com/"
+    private val nomOuvrirInsta = "Ouvrir Instagram"
+    private val nomSuivre = "Suivre"
+    private val nomSuivi = "Suivi(e)"
+    private val nomVerifierAbonnement = "Vérifier mon abonnement"
+    private val nomVerificationLike = "❤"
 
     // ==================== ÉTATS ====================
     private enum class Etat {
         OUVRIR_LIEN,
-        ETAPe_2,
-        ETAPe_3,
-        ETAPe_4,
-        VERIFIER_RETOUR,
-        ISSU_1_APP,
-        ISSU_1_VERIF_APP,
-        ISSU_1_RETOUR,
-        ISSU_1_VERIF,
-        ISSU_1_FINAL
+        CHERCHER_TACHE,
+        POPUP_TACHE,
+        CHOISIR_LIEN,
+        INSTAGRAM,
+        VERIF_INSTAGRAM,
+        RETOUR_BRAVE,
+        VERIFIER_ABONNEMENT,
+        APRES_VERIF,
+        VERIFIER_RETOUR
     }
 
     private var etat = Etat.OUVRIR_LIEN
     private var essais = 0
     private var pasAbsentAvant = 0L
+    private var estJaima = false
+    private var prixTache = 0.0
+
+    // Compteur de gains
+    private var totalGains = 0.0
+    private var totalTaches = 0
 
     private val minuteur = Handler(Looper.getMainLooper())
     private val executeur = Runnable { avancer() }
@@ -44,77 +52,76 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
     private val delaiChargement = 1200L
     private val intervalleRecherche = 200L
     private val delaiMaximum = 6000L
-    private val delaiVerification = 5000L    // ← FIX : 5 secondes
+    private val delaiVerification = 5000L
     private val delaiAppui = 600L
     private val delaiVerifPopup = 1000L
-    private val delaiRetourBrave = 800L      // ← FIX : retour Brave plus rapide
+    private val delaiRetourBrave = 800L
 
     // ==================== LANCEMENT ====================
     fun lancer() {
         etat = Etat.OUVRIR_LIEN
         essais = 0
         pasAbsentAvant = 0L
+        estJaima = false
+        prixTache = 0.0
+        totalGains = 0.0
+        totalTaches = 0
         minuteur.post(executeur)
         log("Séquence démarrée")
     }
 
     fun arreter() {
         minuteur.removeCallbacks(executeur)
-        log("Séquence arrêtée")
+        log("Séquence arrêtée — Tâches: $totalTaches, Gains: \$${"%.4f".format(totalGains)}")
     }
 
     // ==================== CŒUR ====================
     private fun avancer() {
         when (etat) {
             Etat.OUVRIR_LIEN -> ouvrirLien()
-            Etat.ETAPe_2 -> etape2()
-            Etat.ETAPe_3 -> etape3()
-            Etat.ETAPe_4 -> etape4()
+            Etat.CHERCHER_TACHE -> chercherTache()
+            Etat.POPUP_TACHE -> popupTache()
+            Etat.CHOISIR_LIEN -> choisirLien()
+            Etat.INSTAGRAM -> instagram()
+            Etat.VERIF_INSTAGRAM -> verifInstagram()
+            Etat.RETOUR_BRAVE -> retourBrave()
+            Etat.VERIFIER_ABONNEMENT -> verifierAbonnement()
+            Etat.APRES_VERIF -> apresVerif()
             Etat.VERIFIER_RETOUR -> verifierRetour()
-            Etat.ISSU_1_APP -> issue1AutreApp()
-            Etat.ISSU_1_VERIF_APP -> issue1VerifierNom()
-            Etat.ISSU_1_RETOUR -> issue1RetourBrave()
-            Etat.ISSU_1_VERIF -> issue1Verification()
-            Etat.ISSU_1_FINAL -> issue1Final()
         }
     }
 
-    // --- ÉTAPE 1 ---
+    // --- ÉTAPE 1 : Ouvrir Brave ---
     private fun ouvrirLien() {
         service.ouvrirLienDirect(lienBrave)
-        etat = Etat.ETAPe_2
+        etat = Etat.CHERCHER_TACHE
         essais = 0
         pasAbsentAvant = SystemClock.uptimeMillis() + delaiChargement
         log("Étape 1 : ouverture de $lienBrave")
         planifier(delaiChargement)
     }
 
-    // --- ÉTAPE 2 ---
-    private fun etape2() {
-        val trouves = service.chercherExterne(nomBoutonEtape2, "")
-        val absent = trouves.isEmpty() &&
-            essais >= delaiMaximum / intervalleRecherche &&
-            SystemClock.uptimeMillis() >= pasAbsentAvant
-
+    // --- ÉTAPE 2 : Chercher une tâche dans la liste ---
+    private fun chercherTache() {
+        val trouves = service.chercherParPrefixe(prefixeTache)
         when {
-            absent -> {
-                service.actualiserExterne()
-                essais = 0
-                pasAbsentAvant = SystemClock.uptimeMillis() + delaiChargement
-                log("Étape 2 : absent, actualisation")
-                planifier(delaiChargement)
-            }
             trouves.isEmpty() -> {
                 essais++
                 if (essais > delaiMaximum / intervalleRecherche) {
-                    arreter(); return
+                    // Liste vide → actualiser
+                    log("Aucune tâche visible → actualiser")
+                    service.actualiserExterne()
+                    essais = 0
+                    pasAbsentAvant = SystemClock.uptimeMillis() + delaiChargement
+                    planifier(delaiChargement)
+                } else {
+                    planifier(intervalleRecherche)
                 }
-                planifier(intervalleRecherche)
             }
             else -> {
                 if (service.cliquerExterne(trouves[0])) {
-                    log("Étape 2 : appui « $nomBoutonEtape2 »")
-                    etat = Etat.ETAPe_3
+                    log("Étape 2 : appui « ${trouves[0].libelle} »")
+                    etat = Etat.POPUP_TACHE
                     essais = 0
                     planifier(delaiAppui)
                 } else {
@@ -124,141 +131,165 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
         }
     }
 
-    // --- ÉTAPE 3 (popup) ---
-    private fun etape3() {
-        val trouves = service.chercherExterne(nomBoutonEtape3, "")
+    // --- ÉTAPE 3 : Popup après choix de la tâche ---
+    // Cas A : "Tâche suivante" seul (place prise) → skip
+    // Cas B : "Commencer · $X" visible → extraire le prix, cliquer
+    private fun popupTache() {
+        val (paquet, elements) = service.lireEcranExterne()
+
+        // Chercher "Tâche suivante" (place prise)
+        val tacheSuivante = elements.any {
+            service.normaliserExterne(it.libelle).startsWith(nomTacheSuivante, ignoreCase = true)
+        }
+
+        // Chercher "Commencer · $X"
+        val commencer = elements.firstOrNull {
+            service.normaliserExterne(it.libelle).startsWith(prefixeCommencer, ignoreCase = true)
+        }
+
         when {
-            trouves.isEmpty() -> {
-                essais++
-                if (essais > delaiMaximum / intervalleRecherche) {
-                    arreter(); return
-                }
-                planifier(intervalleRecherche)
-            }
-            else -> {
-                if (service.cliquerExterne(trouves[0])) {
-                    log("Étape 3 : appui « $nomBoutonEtape3 »")
-                    etat = Etat.ETAPe_4
+            commencer != null -> {
+                // Extraire le prix : "Commencer · $0.0019"
+                prixTache = extrairePrix(commencer.libelle)
+                log("Étape 3 : « ${commencer.libelle} » (prix: \$${"%.4f".format(prixTache)})")
+                if (service.cliquerExterne(commencer)) {
+                    etat = Etat.CHOISIR_LIEN
                     essais = 0
                     planifier(delaiAppui)
                 } else {
                     arreter()
                 }
             }
+            tacheSuivante -> {
+                // Place prise → skip
+                log("Étape 3 : place prise → « $nomTacheSuivante »")
+                val btn = elements.first {
+                    service.normaliserExterne(it.libelle).startsWith(nomTacheSuivante, ignoreCase = true)
+                }
+                if (service.cliquerExterne(btn)) {
+                    etat = Etat.CHERCHER_TACHE
+                    essais = 0
+                    planifier(delaiAppui)
+                } else {
+                    arreter()
+                }
+            }
+            else -> {
+                essais++
+                if (essais > delaiMaximum / intervalleRecherche) {
+                    log("Étape 3 : rien reconnu → actualiser")
+                    service.actualiserExterne()
+                    essais = 0
+                    pasAbsentAvant = SystemClock.uptimeMillis() + delaiChargement
+                    planifier(delaiChargement)
+                } else {
+                    planifier(intervalleRecherche)
+                }
+            }
         }
     }
 
-    // --- ÉTAPE 4 (popup) ---
-    private fun etape4() {
-        val principal = service.chercherExterne(nomBoutonEtape4Principal, "")
+    // --- ÉTAPE 4 : Choisir le lien Instagram ---
+    // Le lien "www.instagram.com/..." est visible dans le popup
+    private fun choisirLien() {
+        val (paquet, elements) = service.lireEcranExterne()
+
+        // Chercher le lien Instagram
+        val lienInsta = elements.firstOrNull {
+            it.libelle.startsWith(prefixeLienInsta, ignoreCase = true)
+        }
+
+        // Vérifier si c'est un reel
+        estJaima = lienInsta?.libelle?.contains("/reel/", ignoreCase = true) == true
+
         when {
-            principal.isNotEmpty() -> {
-                if (service.cliquerExterne(principal[0])) {
-                    log("Étape 4 : appui « $nomBoutonEtape4Principal » (issue 1)")
-                    etat = Etat.ISSU_1_APP
+            lienInsta != null -> {
+                log("Étape 4 : lien = ${lienInsta.libelle} (${if (estJaima) "J'aime" else "Abonnement"})")
+                if (service.cliquerExterne(lienInsta)) {
+                    etat = Etat.INSTAGRAM
                     essais = 0
                     planifier(delaiChargement)
                 } else {
-                    arreter()
+                    // Essayer "Ouvrir Instagram"
+                    val ouvrir = elements.firstOrNull {
+                        service.normaliserExterne(it.libelle).startsWith(nomOuvrirInsta, ignoreCase = true)
+                    }
+                    if (ouvrir != null && service.cliquerExterne(ouvrir)) {
+                        etat = Etat.INSTAGRAM
+                        essais = 0
+                        planifier(delaiChargement)
+                    } else {
+                        arreter()
+                    }
                 }
             }
+            // "Tâche suivante" visible (tâche déjà faite)
             else -> {
-                val secours = service.chercherExterne(nomBoutonEtape4Secours, "")
-                if (secours.isEmpty()) {
+                val tacheSuivante = elements.any {
+                    service.normaliserExterne(it.libelle).startsWith(nomTacheSuivante, ignoreCase = true)
+                }
+                if (tacheSuivante) {
+                    log("Étape 4 : « $nomTacheSuivante » → skip")
+                    val btn = elements.first {
+                        service.normaliserExterne(it.libelle).startsWith(nomTacheSuivante, ignoreCase = true)
+                    }
+                    if (service.cliquerExterne(btn)) {
+                        etat = Etat.CHERCHER_TACHE
+                        essais = 0
+                        planifier(delaiAppui)
+                    } else {
+                        arreter()
+                    }
+                } else {
                     essais++
                     if (essais > delaiMaximum / intervalleRecherche) {
-                        arreter(); return
+                        log("Étape 4 : rien reconnu → actualiser")
+                        service.actualiserExterne()
+                        essais = 0
+                        pasAbsentAvant = SystemClock.uptimeMillis() + delaiChargement
+                        planifier(delaiChargement)
+                    } else {
+                        planifier(intervalleRecherche)
                     }
-                    planifier(intervalleRecherche)
-                    return
-                }
-                if (service.cliquerExterne(secours[0])) {
-                    log("Étape 4 : appui « $nomBoutonEtape4Secours » (issue 2)")
-                    etat = Etat.VERIFIER_RETOUR
-                    essais = 0
-                    planifier(delaiVerifPopup)
-                } else {
-                    arreter()
                 }
             }
         }
     }
 
-    // --- VÉRIFICATION DU RETOUR (après secours OU après final) ---
-    private fun verifierRetour() {
-        val (paquet, elements) = service.lireEcranExterne()
-        val normalise2 = service.normaliserExterne(nomBoutonEtape2.removeSuffix("*"))
-        val normalise3 = service.normaliserExterne(nomBoutonEtape3.removeSuffix("*"))
-
-        // "Commencer" visible = le bon popup est là
-        val popupOK = elements.any {
-            service.normaliserExterne(it.libelle).startsWith(normalise3, ignoreCase = true)
+    // --- ÉTAPE 5 : Sur Instagram, cliquer "Suivre" ou double tap ---
+    private fun instagram() {
+        if (estJaima) {
+            service.doubleTapCentre()
+            log("Étape 5 : double tap (like)")
+            etat = Etat.VERIF_INSTAGRAM
+            essais = 0
+            planifier(1500L)
+            return
         }
 
-        // "Abonnement sur Instagram" visible = on est à l'étape 2
-        val etape2Visible = elements.any {
-            service.normaliserExterne(it.libelle).startsWith(normalise2, ignoreCase = true)
-        }
-
-        when {
-            popupOK -> {
-                log("Vérif : popup « $nomBoutonEtape3 » visible → étape 3")
-                etat = Etat.ETAPe_3
-                essais = 0
-                planifier(delaiAppui)
-            }
-            etape2Visible -> {
-                log("Vérif : étape 2 visible → étape 2")
-                etat = Etat.ETAPe_2
-                essais = 0
-                planifier(delaiAppui)
-            }
-            else -> {
-                // Ni popup "Commencer" ni "Abonnement sur Instagram"
-                // → soit mauvais popup, soit page pas chargée
-                log("Vérif : rien reconnu → actualiser + étape 2")
-                service.actualiserExterne()
-                etat = Etat.ETAPe_2
-                essais = 0
-                pasAbsentAvant = SystemClock.uptimeMillis() + delaiChargement
-                planifier(delaiChargement)
-            }
-        }
-    }      
-    
-    // --- FERMER LA POPUP (quand le titre n'est pas le bon) ---
-    private fun fermerPopup() {
-        // Essayer les boutons de fermeture classiques
-        val boutonsFermeture = listOf("Annuler", "Fermer", "Close", "Cancel", "X", "✕")
-        for (bouton in boutonsFermeture) {
-            val trouves = service.chercherExterne(bouton, "")
-            if (trouves.isNotEmpty()) {
-                if (service.cliquerExterne(trouves[0])) {
-                    log("Popup fermée via « $bouton »")
-                    return
-                }
-            }
-        }
-        // Sinon : retour arrière
-        log("Popup fermée via BACK")
-        service.performGlobalActionBack()
-    }   
-
-    // --- ISSUE 1 : autre app, cliquer ---
-    private fun issue1AutreApp() {
-        val trouves = service.chercherExterne(nomBoutonAutreApp, "")
+        val trouves = service.chercherExterne(nomSuivre, "")
         when {
             trouves.isEmpty() -> {
                 essais++
                 if (essais > delaiMaximum / intervalleRecherche) {
-                    arreter(); return
+                    // Peut-être déjà suivi ?
+                    val dejaSuivi = service.chercherExterne(nomSuivi, "")
+                    if (dejaSuivi.isNotEmpty()) {
+                        log("Étape 5 : déjà « $nomSuivi » → passer la suite")
+                        etat = Etat.RETOUR_BRAVE
+                        essais = 0
+                        planifier(500L)
+                    } else {
+                        arreter()
+                    }
+                } else {
+                    planifier(intervalleRecherche)
                 }
-                planifier(intervalleRecherche)
             }
             else -> {
                 if (service.cliquerExterne(trouves[0])) {
-                    log("Issue 1 : appui « $nomBoutonAutreApp »")
-                    etat = Etat.ISSU_1_VERIF_APP
+                    log("Étape 5 : appui « $nomSuivre »")
+                    etat = Etat.VERIF_INSTAGRAM
                     essais = 0
                     planifier(800L)
                 } else {
@@ -268,34 +299,56 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
         }
     }
 
-    // --- ISSUE 1 : vérifier nom changé ---
-    private fun issue1VerifierNom() {
-        val trouves = service.chercherExterne(nomBoutonVerification, "")
+    // --- ÉTAPE 6 : Vérifier "Suivi(e)" ou cœur ---
+    private fun verifInstagram() {
+        if (estJaima) {
+            val tousTextes = service.lireTousTextesExterne()
+            val coeurVisible = tousTextes.any {
+                it.contains("❤", ignoreCase = true) ||
+                    it.contains("like", ignoreCase = true) ||
+                    it.contains("liked", ignoreCase = true)
+            }
+            if (coeurVisible) {
+                log("Étape 6 : cœur confirmé (like)")
+            } else {
+                // Fallback : on suppose que c'est bon
+                log("Étape 6 : cœur non détecté, on continue")
+            }
+            etat = Etat.RETOUR_BRAVE
+            essais = 0
+            planifier(500L)
+            return
+        }
+
+        val trouves = service.chercherExterne(nomSuivi, "")
         when {
             trouves.isNotEmpty() -> {
-                log("Issue 1 : « $nomBoutonVerification » confirmé")
-                etat = Etat.ISSU_1_RETOUR
+                log("Étape 6 : « $nomSuivi » confirmé")
+                etat = Etat.RETOUR_BRAVE
                 essais = 0
                 planifier(500L)
             }
             else -> {
                 essais++
                 if (essais > 5) {
-                    arreter(); return
+                    log("Étape 6 : « $nomSuivi » non vu, on continue quand même")
+                    etat = Etat.RETOUR_BRAVE
+                    essais = 0
+                    planifier(500L)
+                } else {
+                    planifier(intervalleRecherche)
                 }
-                planifier(intervalleRecherche)
             }
         }
     }
 
-    // --- ISSUE 1 : revenir sur Brave ---
-    private fun issue1RetourBrave() {
+    // --- ÉTAPE 7 : Retour sur Brave ---
+    private fun retourBrave() {
         val paquet = service.paquetActuelExterne()
         if (paquet.contains("brave", ignoreCase = true)) {
-            log("Issue 1 : déjà sur Brave")
-            etat = Etat.ISSU_1_VERIF
+            log("Étape 7 : déjà sur Brave")
+            etat = Etat.VERIFIER_ABONNEMENT
             essais = 0
-            // ✅ FIX : délai augmenté pour laisser la page se charger
             planifier(800L)
         } else {
             service.ouvrirBraveDirect()
@@ -307,23 +360,32 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
         }
     }
 
-    // --- ISSUE 1 : cliquer nomBoutonRetourBrave ---
-    private fun issue1Verification() {
-        val trouves = service.chercherExterne(nomBoutonRetourBrave, "")
+    // --- ÉTAPE 8 : Cliquer "Vérifier mon abonnement" ---
+    private fun verifierAbonnement() {
+        val trouves = service.chercherExterne(nomVerifierAbonnement, "")
         when {
             trouves.isEmpty() -> {
                 essais++
                 if (essais > delaiMaximum / intervalleRecherche) {
-                    arreter(); return
+                    log("Étape 8 : « $nomVerifierAbonnement » absent → actualiser")
+                    service.actualiserExterne()
+                    essais = 0
+                    pasAbsentAvant = SystemClock.uptimeMillis() + delaiChargement
+                    planifier(delaiChargement)
+                } else {
+                    planifier(intervalleRecherche)
                 }
-                planifier(intervalleRecherche)
             }
             else -> {
                 if (service.cliquerExterne(trouves[0])) {
-                    log("Issue 1 : appui « $nomBoutonRetourBrave »")
-                    etat = Etat.ISSU_1_FINAL
+                    log("Étape 8 : appui « $nomVerifierAbonnement »")
+                    // Mettre à jour le compteur + gains
+                    totalTaches++
+                    totalGains += prixTache
+                    ServiceAccessibilite.mettreAJourStats(totalTaches, totalGains)
+                    etat = Etat.APRES_VERIF
                     essais = 0
-                    planifier(delaiVerification)  // ← 5 secondes
+                    planifier(delaiVerification)
                 } else {
                     arreter()
                 }
@@ -331,13 +393,13 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
         }
     }
 
-    // --- ISSUE 1 : cliquer nomBoutonFinal (après 5s) ---
-    private fun issue1Final() {
-        val trouves = service.chercherExterne(nomBoutonFinal, "")
+    // --- ÉTAPE 9 : Après 5s, cliquer "Tâche suivante" ---
+    private fun apresVerif() {
+        val trouves = service.chercherExterne(nomTacheSuivante, "")
         when {
             trouves.isNotEmpty() -> {
                 if (service.cliquerExterne(trouves[0])) {
-                    log("Issue 1 : appui « $nomBoutonFinal »")
+                    log("Étape 9 : appui « $nomTacheSuivante »")
                     etat = Etat.VERIFIER_RETOUR
                     essais = 0
                     planifier(delaiVerifPopup)
@@ -348,14 +410,68 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
             else -> {
                 essais++
                 if (essais > 5) {
-                    arreter(); return
+                    log("Étape 9 : « $nomTacheSuivante » absent → actualiser")
+                    service.actualiserExterne()
+                    etat = Etat.CHERCHER_TACHE
+                    essais = 0
+                    pasAbsentAvant = SystemClock.uptimeMillis() + delaiChargement
+                    planifier(delaiChargement)
+                } else {
+                    planifier(intervalleRecherche)
                 }
-                planifier(intervalleRecherche)
+            }
+        }
+    }
+
+    // --- ÉTAPE 10 : Vérifier où on atterrit après "Tâche suivante" ---
+    private fun verifierRetour() {
+        val (paquet, elements) = service.lireEcranExterne()
+
+        // "Commencer · $X" visible → nouvelle tâche dans le popup
+        val nouveauPopup = elements.any {
+            service.normaliserExterne(it.libelle).startsWith(prefixeCommencer, ignoreCase = true)
+        }
+
+        // "Abonnement sur Instagram*" visible → liste de tâches
+        val listeVisible = elements.any {
+            service.normaliserExterne(it.libelle).startsWith(prefixeTache, ignoreCase = true)
+        }
+
+        when {
+            nouveauPopup -> {
+                log("Vérif : nouveau popup → étape popup")
+                etat = Etat.POPUP_TACHE
+                essais = 0
+                planifier(delaiAppui)
+            }
+            listeVisible -> {
+                log("Vérif : liste de tâches → chercher nouvelle tâche")
+                etat = Etat.CHERCHER_TACHE
+                essais = 0
+                planifier(delaiAppui)
+            }
+            else -> {
+                log("Vérif : rien reconnu → actualiser + chercher")
+                service.actualiserExterne()
+                etat = Etat.CHERCHER_TACHE
+                essais = 0
+                pasAbsentAvant = SystemClock.uptimeMillis() + delaiChargement
+                planifier(delaiChargement)
             }
         }
     }
 
     // ==================== UTILITAIRES ====================
+
+    /**
+     * Extrait le prix de "Commencer · $0.0019" → 0.0019
+     */
+    private fun extrairePrix(texte: String): Double {
+        val regex = Regex("\\$([0-9]+\\.?[0-9]*)")
+        val match = regex.find(texte)
+        return match?.groupValues?.get(1)?.toDoubleOrNull() ?: 0.0
+    }
+
     private fun planifier(delai: Long) {
         minuteur.postDelayed(executeur, delai)
     }
