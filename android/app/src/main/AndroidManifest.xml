@@ -7,7 +7,7 @@
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
-            android:name=".MainActivity"
+            android:name="mg.bendev.pr_auto.MainActivity"
             android:exported="true"
             android:launchMode="singleTop"
             android:taskAffinity=""
@@ -30,11 +30,11 @@
         </activity>
 
         <service
-            android:name=".FenetreFlottanteService"
+            android:name="mg.bendev.pr_auto.FenetreFlottanteService"
             android:exported="false" />
 
         <service
-            android:name=".ServiceAccessibilite"
+            android:name="mg.bendev.pr_auto.ServiceAccessibilite"
             android:exported="true"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
             <intent-filter>

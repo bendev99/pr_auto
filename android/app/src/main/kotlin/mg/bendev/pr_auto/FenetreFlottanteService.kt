@@ -1,4 +1,4 @@
-package mg.bendev.pr_auto.pr_auto
+package mg.bendev.pr_auto
 
 import android.app.Service
 import android.content.Intent
@@ -35,6 +35,7 @@ class FenetreFlottanteService : Service() {
 
         fun ajouterLog(message: String) {
             instance?.afficherLog(message)
+            JournalFichier.log(message)
         }
 
         fun mettreAJourCompteur(taches: Int, gains: Double) {

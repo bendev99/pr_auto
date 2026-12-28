@@ -1,5 +1,6 @@
-package mg.bendev.pr_auto.pr_auto
+package mg.bendev.pr_auto
 
+import android.os.Bundle
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -55,6 +56,28 @@ class MainActivity : FlutterActivity() {
                         }
                     )
                 }
+                "cheminJournal" -> {
+                    result.success(JournalFichier.chemin())
+                }
+                "partagerJournal" -> {
+                    val f = JournalFichier.fichierActuel()
+                    if (f != null && f.exists()) {
+                        val content = try { f.readText() } catch (e: Exception) { "" }
+                        if (content.isNotEmpty()) {
+                            val intent = Intent(Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(Intent.EXTRA_SUBJECT, f.name)
+                                putExtra(Intent.EXTRA_TEXT, content)
+                            }
+                            startActivity(Intent.createChooser(intent, "Partager le journal"))
+                            result.success("OK")
+                        } else {
+                            result.error("EMPTY", "Fichier vide", null)
+                        }
+                    } else {
+                        result.error("NO_FILE", "Pas de fichier journal", null)
+                    }
+                }
                 else -> result.notImplemented()
             }
         }
@@ -66,5 +89,10 @@ class MainActivity : FlutterActivity() {
             Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
         ) ?: return false
         return services.split(":").any { it.startsWith("$packageName/") }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        JournalFichier.initialiser(applicationContext)
     }
 }   

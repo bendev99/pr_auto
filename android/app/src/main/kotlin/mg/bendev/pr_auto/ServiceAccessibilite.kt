@@ -1,4 +1,4 @@
-package mg.bendev.pr_auto.pr_auto
+package mg.bendev.pr_auto
 
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
@@ -660,6 +660,7 @@ class ServiceAccessibilite : AccessibilityService() {
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = this
+        JournalFichier.initialiser(applicationContext)
         Log.d("pr_auto", "Service d'accessibilité connecté")
     }
 

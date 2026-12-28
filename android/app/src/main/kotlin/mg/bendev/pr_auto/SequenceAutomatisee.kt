@@ -1,4 +1,4 @@
-package mg.bendev.pr_auto.pr_auto
+package mg.bendev.pr_auto
 
 import android.os.Handler
 import android.os.Looper
