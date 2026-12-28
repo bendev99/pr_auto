@@ -511,7 +511,7 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
     }
 
     private fun gererTacheEnCours(elements: List<Element>) {
-        // Détecter si la tâche en cours est un commentaire → annuler
+        // 1. Commentaire en cours → annuler
         val estCommentaire = elements.any { e ->
             val lib = service.normaliserExterne(e.libelle).lowercase()
             lib.contains("tâche en cours") && lib.contains("commentaire")
@@ -530,20 +530,46 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
             return
         }
 
-        // Sinon → reprendre la tâche en cours
+        // 2. Forme modale : bouton "Ouvrir l'autre tâche" en bas
         val ouvrir = elements.firstOrNull {
             service.normaliserExterne(it.libelle).startsWith("Ouvrir l'autre tâche", ignoreCase = true)
         }
         if (ouvrir != null) {
             if (service.cliquerExterne(ouvrir)) {
-                log("Tâche en cours → clic « Ouvrir l'autre tâche »")
+                log("Tâche en cours → clic « Ouvrir l'autre tâche » (reset prix/type)")
+                prixTache = 0.0
+                estJaima = false
                 essais = 0
                 planifier(delaiAppui)
                 return
             }
         }
 
-        // Fallback : fermer
+        // 3. === NOUVEAU : forme bannière ===
+        // "Tâche en cours Abonnement sur Instagram [539, 494]" cliquable
+        // Cette bannière (header) n'a ni "Ouvrir l'autre tâche" ni "Fermer".
+        // Cliquer dessus ouvre le popup de la tâche en cours pour la reprendre.
+        val banniere = elements.firstOrNull { e ->
+            val lib = service.normaliserExterne(e.libelle)
+            lib.startsWith("Tâche en cours", ignoreCase = true) &&
+            (lib.contains("Abonnement", ignoreCase = true) ||
+            lib.contains("J'aime", ignoreCase = true) ||
+            lib.contains("aime", ignoreCase = true))
+        }
+        if (banniere != null) {
+            if (service.cliquerExterne(banniere)) {
+                val libNorm = service.normaliserExterne(banniere.libelle)
+                estJaima = libNorm.contains("J'aime", ignoreCase = true) ||
+                        libNorm.contains("aime", ignoreCase = true)
+                log("Tâche en cours → clic bannière « ${banniere.libelle} » (${if (estJaima) "like" else "follow"})")
+                actionInstagramFaite = false
+                essais = 0
+                planifier(delaiAppui)
+                return
+            }
+        }
+
+        // 4. Fallback : Fermer si présent
         essais++
         if (essais > 5) {
             val fermer = elements.firstOrNull {
@@ -555,7 +581,12 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
                 planifier(delaiChargement)
                 return
             }
+            // Ni Ouvrir, ni bannière, ni Fermer → recharger /tasks pour sortir
+            log("Tâche en cours : rien cliquable → recharger /tasks")
+            service.ouvrirLienDirect(lienBrave)
             essais = 0
+            planifier(delaiChargement * 2)
+            return
         }
         planifier(intervalleRecherche)
     }
