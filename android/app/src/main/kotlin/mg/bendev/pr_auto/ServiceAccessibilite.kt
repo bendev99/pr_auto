@@ -95,7 +95,7 @@ class ServiceAccessibilite : AccessibilityService() {
 
         fun arreterSequenceAutomatisee() {
             instance?.arreterSeqAuto()
-        }  
+        } 
         
         @Volatile
         var compteur = 0
@@ -106,7 +106,6 @@ class ServiceAccessibilite : AccessibilityService() {
         fun mettreAJourStats(taches: Int, totalGains: Double) {
             compteur = taches
             gains = totalGains
-            FenetreFlottanteService.mettreAJourCompteur(taches, totalGains)
         }     
     }
 

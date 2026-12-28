@@ -64,15 +64,14 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
     // ==================== SESSION ====================
     private var prixTache = 0.0
     private var estJaima = false
+    private var profilCible: String? = null
     private var actionInstagramFaite = false
-
-    private var totalGains = 0.0
-    private var totalTaches = 0
 
     private var derniereVerifierRatioX: Float? = null
     private var derniereVerifierRatioY: Float? = null
 
     private var essais = 0
+    private var commencerTentatives = 0
     private var tacheEnCoursLabel: String? = null
     private var tacheSkipLabel: String? = null
     private var tacheSkipExpire: Long = 0L
@@ -83,12 +82,12 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
     private val executeur = Runnable { avancer() }
 
     // ==================== VITESSES ====================
-    private val delaiChargement = 800L
-    private val intervalleRecherche = 150L
-    private val delaiAppui = 200L
+    private val delaiChargement = 1000L
+    private val intervalleRecherche = 250L
+    private val delaiAppui = 400L
     private val delaiOuvertureApp = 2500L
     private val delaiVerification = 5000L
-    private val delaiAfterAction = 1500L
+    private val delaiAfterAction = 2000L
 
     companion object {
         @Volatile
@@ -102,10 +101,10 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
         FenetreFlottanteService.synchroniserEtatExterne()
         prixTache = 0.0
         estJaima = false
+        profilCible = null
         actionInstagramFaite = false
-        totalGains = 0.0
-        totalTaches = 0
         essais = 0
+        commencerTentatives = 0
         enAttenteDeVerif = false
         dernierEcran = Ecran.UNKNOWN
         chargerRatios()
@@ -117,7 +116,8 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
         estEnCours = false
         FenetreFlottanteService.synchroniserEtatExterne()
         minuteur.removeCallbacks(executeur)
-        log("Séquence arrêtée [écran=$dernierEcran, essais=$essais] — Tâches: $totalTaches, Gains: \$${"%.4f".format(totalGains)}")
+        val s = Statistiques.lireAujourdhui()
+        log("Séquence arrêtée [écran=$dernierEcran] — Aujourd'hui: ${s.valides} validées, ${s.rejetes} rejetées, \$${"%.4f".format(s.gains)}")
     }
 
     // ==================== CŒUR ====================
@@ -126,7 +126,7 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
             val (paquet, elements) = service.lireEcranExterne()
             val ecran = detecterEcran(paquet, elements)
 
-            if (ecran != dernierEcran) {
+            if (ecran != dernierEcran) {                
                 log("Écran : ${dernierEcran.name} → ${ecran.name}")
                 essais = 0
                 dernierEcran = ecran
@@ -251,8 +251,23 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
         essais = 0
         val choisie = trouves[0]
         tacheEnCoursLabel = choisie.libelle
+        val libNorm = service.normaliserExterne(choisie.libelle)
+        estJaima = libNorm.startsWith("J'aime", ignoreCase = true)
+
+        // Extraire le username depuis "Abonnement sur Instagram @emirbursali · pl"
+        // Pour les likes : pas de username dans le label (pattern différent)
+        if (!estJaima) {
+            val match = Regex("@([a-zA-Z0-9._]+)").find(libNorm)
+            profilCible = match?.groupValues?.get(1)
+            if (profilCible != null) {
+                log("Profil cible : $profilCible")
+            }
+        } else {
+            profilCible = null
+        }
+
         if (service.cliquerExterne(choisie)) {
-            log("Liste : appui « ${choisie.libelle} »")
+            log("Liste : appui « ${choisie.libelle} » (${if (estJaima) "like" else "follow"})")
             actionInstagramFaite = false
             planifier(delaiAppui)
         } else {
@@ -277,16 +292,29 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
         // "Vérifier mon commentaire", "Copier le commentaire") qui ne sont visibles
         // qu'après Commencer → gererCommentairePopup fera l'annulation propre.
 
+        // Détection URL uniquement si visible (TASK_POPUP ne l'expose pas → garde la valeur du label)
         val lien = elements.firstOrNull {
             it.libelle.startsWith(prefixeLienInsta, ignoreCase = true)
         }
-        val url = lien?.libelle?.lowercase() ?: ""
-        estJaima = url.contains("/reel/") || url.contains("/p/") ||
-                url.contains("/reels/") || url.contains("/tv/")
+        if (lien != null) {
+            val url = lien.libelle.lowercase()
+            estJaima = url.contains("/reel/") || url.contains("/p/") ||
+                    url.contains("/reels/") || url.contains("/tv/")
+        }
 
         log("Tâche : « ${commencer.libelle} » (prix: \$${"%.4f".format(prix)}, ${if (estJaima) "like" else "follow"})")
 
         if (service.cliquerExterne(commencer)) {
+            commencerTentatives++
+            if (commencerTentatives > 5) {
+                log("Trop de « Commencer » sans progression ($commencerTentatives) → blacklister + actualiser")
+                tacheEnCoursLabel?.let { blacklisterTache(it) }
+                commencerTentatives = 0
+                service.actualiserExterne()
+                essais = 0
+                planifier(delaiChargement)
+                return
+            }
             planifier(delaiAppui)
         } else {
             planifier(intervalleRecherche)
@@ -311,6 +339,35 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
     }
 
     private fun gererLinkPopup(elements: List<Element>) {
+        commencerTentatives = 0
+        // Renforcer estJaima depuis l'URL (visible uniquement dans LINK_POPUP)
+        val lienUrl = elements.firstOrNull {
+            it.libelle.startsWith(prefixeLienInsta, ignoreCase = true)
+        }
+        if (lienUrl != null) {
+            val url = lienUrl.libelle.lowercase()
+            val fromUrl = url.contains("/reel/") || url.contains("/p/") ||
+                    url.contains("/reels/") || url.contains("/tv/")
+            if (fromUrl != estJaima) {
+                log("estJaima corrigé par URL: $estJaima → $fromUrl")
+                estJaima = fromUrl
+            }
+
+            // === NEW : extraire username depuis l'URL pour les follows ===
+            // URL like : www.instagram.com/emirbursali  (pas /p/, /reel/...)
+            if (!fromUrl) {
+                val username = lienUrl.libelle
+                    .removePrefix(prefixeLienInsta)
+                    .substringBefore("/")
+                    .substringBefore("?")
+                    .trim()
+                if (username.isNotEmpty()) {
+                    profilCible = username
+                    log("Profil cible (URL) : $username")
+                }
+            }
+        }
+
         val ouvrir = elements.firstOrNull {
             service.normaliserExterne(it.libelle).startsWith(nomOuvrirInsta, ignoreCase = true)
         }
@@ -337,6 +394,46 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
     }
 
     private fun gererVerifPopup(elements: List<Element>) {
+        // === GARDE-FOU : si on n'a jamais fait l'action Instagram, ne pas cliquer Vérifier ===
+        // Cas typique : TACHE_EN_COURS → "Ouvrir l'autre tâche" → VERIF_POPUP
+        // → on est sur le popup Vérifier MAIS on n'a jamais suivi/liké.
+        // Cliquer Vérifier dans cet état = rejet PR.social garanti.
+        if (!actionInstagramFaite) {
+            val ouvrir = elements.firstOrNull {
+                service.normaliserExterne(it.libelle).startsWith(nomOuvrirInsta, ignoreCase = true)
+            }
+            if (ouvrir != null) {
+                log("Vérif sans action Instagram → clic « Ouvrir Instagram » d'abord")
+                if (service.cliquerExterne(ouvrir)) {
+                    planifier(delaiOuvertureApp)
+                    return
+                }
+            }
+            // Fallback : pas d'Ouvrir Instagram → annuler la tâche
+            val annuler = elements.firstOrNull {
+                service.normaliserExterne(it.libelle).startsWith("Annuler la tâche", ignoreCase = true)
+            }
+            if (annuler != null) {
+                log("Vérif sans action + pas d'Ouvrir → annuler la tâche")
+                if (service.cliquerExterne(annuler)) {
+                    essais = 0
+                    planifier(500L)
+                    return
+                }
+            }
+            essais++
+            if (essais > 20) {
+                log("Vérif bloquée → retour liste")
+                service.ouvrirLienDirect(lienBrave)
+                essais = 0
+                planifier(delaiChargement * 2)
+            } else {
+                planifier(500L)
+            }
+            return
+        }
+
+        // === Flux normal : actionInstagramFaite == true ===
         val verifier = elements.firstOrNull { e ->
             val lib = service.normaliserExterne(e.libelle)
             nomsVerifier.any { nom -> lib.startsWith(nom, ignoreCase = true) }
@@ -349,10 +446,10 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
 
             if (service.cliquerExterne(verifier)) {
                 log("Vérif : « ${verifier.libelle} » (ratio ${"%.3f".format(derniereVerifierRatioX!!)}×${"%.3f".format(derniereVerifierRatioY!!)})")
-                totalTaches++
-                totalGains += prixTache
-                ServiceAccessibilite.mettreAJourStats(totalTaches, totalGains)
-                enAttenteDeVerif = false 
+                Statistiques.ajouterValide(estJaima, prixTache)
+                FenetreFlottanteService.mettreAJourStats()
+                log("Tâche validée : ${if (estJaima) "like" else "follow"} \$${"%.4f".format(prixTache)}")
+                enAttenteDeVerif = false
                 essais = 0
                 planifier(delaiVerification)
                 return
@@ -372,17 +469,17 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
             val y = service.pixelDepuisRatioY(derniereVerifierRatioY!!)
             log("Vérif : clic à l'aveugle [$x, $y]")
             service.toucherPoint(x, y)
-            totalTaches++
-            totalGains += prixTache
-            ServiceAccessibilite.mettreAJourStats(totalTaches, totalGains)
-            enAttenteDeVerif = false 
+            Statistiques.ajouterValide(estJaima, prixTache)
+            FenetreFlottanteService.mettreAJourStats()
+            log("Tâche validée : ${if (estJaima) "like" else "follow"} \$${"%.4f".format(prixTache)}")
+            enAttenteDeVerif = false
             essais = 0
             planifier(delaiVerification)
             return
         }
 
         if (essais > 40) {
-            log("Vérif : timeout → recharger")
+            log("Vérif : timeout (aucun clic) → recharger")
             service.ouvrirLienDirect(lienBrave)
             essais = 0
             planifier(delaiChargement * 2)
@@ -499,6 +596,36 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
             return
         }
 
+        // === NOUVEAU : vérifier que le bon profil est affiché ===
+        // Sans cette vérif, si Instagram tarde à charger le nouveau profil,
+        // l'écran montre l'ancien (déjà "Suivi(e)") → bot croit que c'est fait
+        // → retour Brave → Vérifier → PR.social rejette (nouveau profil pas suivi).
+        val cible = profilCible
+        if (!cible.isNullOrEmpty()) {
+            val profilVisible = elements.any { e ->
+                service.normaliserExterne(e.libelle)
+                    .lowercase()
+                    .contains(cible.lowercase())
+            }
+            if (!profilVisible) {
+                essais++
+                if (essais % 5 == 0) {
+                    log("Instagram profile : profil $cible pas encore affiché (essai $essais)")
+                }
+                if (essais > 20) {
+                    log("Instagram profile : profil $cible toujours pas visible après 10s → abandon")
+                    service.ouvrirBraveDirect()
+                    essais = 0
+                    actionInstagramFaite = false
+                    profilCible = null
+                    planifier(delaiChargement)
+                    return
+                }
+                planifier(500L)
+                return
+            }
+        }
+
         // Chercher "Suivre" (exact, pas "Suivi(e)")
         val suivre = elements.firstOrNull { e ->
             val lib = service.normaliserExterne(e.libelle)
@@ -600,9 +727,9 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
             val y = service.pixelDepuisRatioY(derniereVerifierRatioY!!)
             log("Écran inconnu : clic à l'aveugle #$essais [$x, $y] (ratio ${"%.3f".format(derniereVerifierRatioX!!)}×${"%.3f".format(derniereVerifierRatioY!!)})")
             service.toucherPoint(x, y)
-            totalTaches++
-            totalGains += prixTache
-            ServiceAccessibilite.mettreAJourStats(totalTaches, totalGains)
+            Statistiques.ajouterValide(estJaima, prixTache)
+            FenetreFlottanteService.mettreAJourStats()
+            log("Tâche validée : ${if (estJaima) "like" else "follow"} \$${"%.4f".format(prixTache)}")
             enAttenteDeVerif = false
             essais = 0
             planifier(delaiVerification)

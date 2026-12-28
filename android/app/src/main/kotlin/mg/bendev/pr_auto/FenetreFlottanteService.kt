@@ -24,7 +24,9 @@ class FenetreFlottanteService : Service() {
     private var gestionnaire: WindowManager? = null
     private var vue: View? = null
     private var texteLogs: TextView? = null
-    private var texteCompteur: TextView? = null
+    private var texteGains: TextView? = null
+    private var texteLikes: TextView? = null
+    private var texteFollows: TextView? = null
     private var boutonPlayIcon: TextView? = null
     private var pastilleStatut: View? = null
     private val lignes = mutableListOf<String>()
@@ -38,12 +40,8 @@ class FenetreFlottanteService : Service() {
             JournalFichier.log(message)
         }
 
-        fun mettreAJourCompteur(taches: Int, gains: Double) {
-            instance?.texteCompteur?.post {
-                instance?.texteCompteur?.text =
-                    "Tâches: $taches | \$${"%.4f".format(gains)}"
-                instance?.synchroniserEtat()
-            }
+        fun mettreAJourStats() {
+            instance?.rafraichirStats()
         }
 
         fun synchroniserEtatExterne() {
@@ -68,9 +66,9 @@ class FenetreFlottanteService : Service() {
         val density = metrics.density
 
         val largeur = (metrics.widthPixels / 2).toInt()
-        val hauteur = (largeur * 0.7).toInt()
+        val hauteur = (largeur * 0.75).toInt()
 
-        // --- Pastille de statut ---
+        // --- Pastille ---
         val pastille = View(this).apply {
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
@@ -86,7 +84,6 @@ class FenetreFlottanteService : Service() {
         }
         pastilleStatut = pastille
 
-        // --- Titre ---
         val titre = TextView(this).apply {
             text = "PR AUTO"
             setTextColor(Color.WHITE)
@@ -94,27 +91,35 @@ class FenetreFlottanteService : Service() {
             setTypeface(typeface, Typeface.BOLD)
         }
 
-        // --- Compteur + gains (à droite) ---
-        val compteur = TextView(this).apply {
-            text = "Tâches: ${ServiceAccessibilite.compteur} | \$${"%.4f".format(ServiceAccessibilite.gains)}"
+        val gains = TextView(this).apply {
+            text = "Taches : \$0.0000"
             setTextColor(0xFF00E676.toInt())
             textSize = 10f
             setTypeface(typeface, Typeface.BOLD)
         }
-        texteCompteur = compteur
+        texteGains = gains
 
-        // --- Espaceur flexible ---
-        val espaceur = View(this)
-
-        // --- Ligne unique : [pastille] [PR AUTO] …………… [Tâches: X | $Y] ---
-        val ligneTitre = LinearLayout(this).apply {
+        val ligne1 = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(0, 0, 0, (6 * density).toInt())
             addView(pastille)
             addView(titre)
-            addView(espaceur, LinearLayout.LayoutParams(0, 1).apply { weight = 1f })
-            addView(compteur)
+            addView(View(this@FenetreFlottanteService), LinearLayout.LayoutParams(0, 1).apply { weight = 1f })
+            addView(gains)
+        }
+
+        // --- Ligne 2 : ❤ N   👤 M ---
+        val likes = creerCelluleIcone("❤️", 0xFFE91E63.toInt(), "0")
+        val follows = creerCelluleIcone("👤", 0xFF2196F3.toInt(), "0")
+        texteLikes = likes.second
+        texteFollows = follows.second
+
+        val ligne2 = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(0, (4 * density).toInt(), 0, (4 * density).toInt())
+            addView(likes.first, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            addView(follows.first, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         }
 
         // --- Logs ---
@@ -150,7 +155,6 @@ class FenetreFlottanteService : Service() {
             } else {
                 ServiceAccessibilite.lancerSequenceAutomatisee()
             }
-            // ← Mise à jour IMMÉDIATE (plus de postDelayed)
             synchroniserEtat()
         }
         boutonPlayIcon = (btnToggle as FrameLayout).getChildAt(0) as TextView
@@ -192,11 +196,12 @@ class FenetreFlottanteService : Service() {
             background = fond
             setPadding(
                 (10 * density).toInt(),
-                (10 * density).toInt(),
+                (8 * density).toInt(),
                 (10 * density).toInt(),
                 (10 * density).toInt()
             )
-            addView(ligneTitre)
+            addView(ligne1)
+            addView(ligne2)
             addView(defilement)
             addView(rangeeBoutons)
         }
@@ -239,12 +244,42 @@ class FenetreFlottanteService : Service() {
 
         vue = contenu
         gestionnaire?.addView(contenu, parametres)
+
+        rafraichirStats()
     }
 
-    /** Synchronise l'icône du bouton toggle + la pastille avec l'état réel. */
+    private fun creerCelluleIcone(icone: String, couleurIcone: Int, valeurInitiale: String): Pair<View, TextView> {
+        val iconeView = TextView(this).apply {
+            text = icone
+            setTextColor(couleurIcone)
+            textSize = 14f
+        }
+        val valeurView = TextView(this).apply {
+            text = valeurInitiale
+            setTextColor(Color.WHITE)
+            textSize = 11f
+            setTypeface(typeface, Typeface.BOLD)
+            setPadding((4 * resources.displayMetrics.density).toInt(), 0, 0, 0)
+        }
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            addView(iconeView)
+            addView(valeurView)
+        }
+        return box to valeurView
+    }
+
+    private fun rafraichirStats() {
+        val s = Statistiques.lireAujourdhui()
+        texteGains?.text = "Taches ${s.total} : \$${"%.4f".format(s.gains)}"
+        texteLikes?.text = s.likes.toString()
+        texteFollows?.text = s.follows.toString()
+    }
+
     private fun synchroniserEtat() {
         val enCours = SequenceAutomatisee.estEnCours
-        boutonPlayIcon?.text = if (enCours) "⏹" else "▶"
+        boutonPlayIcon?.text = if (enCours) "⏸" else "▶"
         (pastilleStatut?.background as? GradientDrawable)?.setColor(
             if (enCours) 0xFF00C853.toInt() else 0xFFE53935.toInt()
         )
@@ -296,7 +331,9 @@ class FenetreFlottanteService : Service() {
         vue = null
         if (instance == this) instance = null
         texteLogs = null
-        texteCompteur = null
+        texteGains = null
+        texteLikes = null
+        texteFollows = null
         boutonPlayIcon = null
         pastilleStatut = null
         super.onDestroy()

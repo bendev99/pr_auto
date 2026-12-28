@@ -1,14 +1,20 @@
 package mg.bendev.pr_auto
 
-import android.os.Bundle
 import android.content.Intent
 import android.net.Uri
+import android.os.Bundle
 import android.provider.Settings
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        JournalFichier.initialiser(applicationContext)
+        Statistiques.initialiser(applicationContext)
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
 
@@ -25,9 +31,11 @@ class MainActivity : FlutterActivity() {
                         result.error("NO_OVERLAY", "Permission overlay manquante", null)
                     }
                 }
-                "getCompteur" -> {
-                    result.success(ServiceAccessibilite.compteur.toString())
-                }   
+                "getStats" -> {
+                    val map = Statistiques.toMap().toMutableMap()
+                    map["running"] = SequenceAutomatisee.estEnCours
+                    result.success(map)
+                }
                 "demanderOverlay" -> {
                     val intent = Intent(
                         Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
@@ -44,17 +52,17 @@ class MainActivity : FlutterActivity() {
                     ServiceAccessibilite.lancerSequenceAutomatisee()
                     result.success(null)
                 }
+                "arreterAuto" -> {
+                    ServiceAccessibilite.arreterSequenceAutomatisee()
+                    result.success(null)
+                }
                 "etatPermissions" -> {
                     val overlay = Settings.canDrawOverlays(this)
                     val accessibilite = accessibiliteActivee()
-                    result.success(
-                        when {
-                            overlay && accessibilite -> "Toutes les permissions sont accordées"
-                            !overlay && !accessibilite -> "Permissions manquantes : overlay + accessibilité"
-                            !overlay -> "Permission manquante : overlay"
-                            else -> "Permission manquante : accessibilité"
-                        }
-                    )
+                    result.success(mapOf(
+                        "overlay" to overlay,
+                        "accessibilite" to accessibilite
+                    ))
                 }
                 "cheminJournal" -> {
                     result.success(JournalFichier.chemin())
@@ -90,9 +98,4 @@ class MainActivity : FlutterActivity() {
         ) ?: return false
         return services.split(":").any { it.startsWith("$packageName/") }
     }
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        JournalFichier.initialiser(applicationContext)
-    }
-}   
+}
