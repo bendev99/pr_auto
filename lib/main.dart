@@ -154,48 +154,48 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                 const SizedBox(height: 24),
 
                 // ← Switches pour les permissions
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.grey.shade100,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Column(
-                    children: [
-                      SwitchListTile(
-                        title: const Text('Affichage par-dessus (overlay)'),
-                        subtitle: Text(
-                          overlayOk ? 'Activée' : 'Non activée',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: overlayOk ? Colors.green : Colors.orange,
+                Material(
+                  color: Colors.grey.shade100,
+                  borderRadius: BorderRadius.circular(12),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 8,
+                    ),
+                    child: Column(
+                      children: [
+                        SwitchListTile(
+                          title: const Text('Affichage par-dessus (overlay)'),
+                          subtitle: Text(
+                            overlayOk ? 'Activée' : 'Non activée',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: overlayOk ? Colors.green : Colors.orange,
+                            ),
                           ),
+                          value: overlayOk,
+                          onChanged: (_) {
+                            if (!overlayOk) demanderOverlay();
+                          },
                         ),
-                        value: overlayOk,
-                        onChanged: (_) {
-                          if (!overlayOk) demanderOverlay();
-                        },
-                      ),
-                      SwitchListTile(
-                        title: const Text('Accessibilité'),
-                        subtitle: Text(
-                          accessibiliteOk ? 'Activée' : 'Non activée',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: accessibiliteOk
-                                ? Colors.green
-                                : Colors.orange,
+                        SwitchListTile(
+                          title: const Text('Accessibilité'),
+                          subtitle: Text(
+                            accessibiliteOk ? 'Activée' : 'Non activée',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: accessibiliteOk
+                                  ? Colors.green
+                                  : Colors.orange,
+                            ),
                           ),
+                          value: accessibiliteOk,
+                          onChanged: (_) {
+                            if (!accessibiliteOk) demanderAccessibilite();
+                          },
                         ),
-                        value: accessibiliteOk,
-                        onChanged: (_) {
-                          if (!accessibiliteOk) demanderAccessibilite();
-                        },
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(height: 32),

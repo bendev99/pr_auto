@@ -55,6 +55,7 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
         COMMENTAIRE_POPUP,
         CONFIRM_ANNULATION,
         TACHE_EN_COURS,
+        MAUVAIS_ONGLET,
         INSTAGRAM_PROFILE,
         INSTAGRAM_POST,
         UNKNOWN
@@ -72,6 +73,9 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
     private var derniereVerifierRatioY: Float? = null
 
     private var essais = 0
+    private var tacheEnCoursLabel: String? = null
+    private var tacheSkipLabel: String? = null
+    private var tacheSkipExpire: Long = 0L
     private var enAttenteDeVerif = false
     private var dernierEcran = Ecran.UNKNOWN
 
@@ -104,8 +108,7 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
         essais = 0
         enAttenteDeVerif = false
         dernierEcran = Ecran.UNKNOWN
-        derniereVerifierRatioX = null
-        derniereVerifierRatioY = null
+        chargerRatios()
         minuteur.post(executeur)
         log("Séquence démarrée")
     }
@@ -138,6 +141,7 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
                 Ecran.COMMENTAIRE_POPUP -> gererCommentairePopup(elements)
                 Ecran.CONFIRM_ANNULATION -> gererConfirmAnnulation(elements)
                 Ecran.TACHE_EN_COURS -> gererTacheEnCours(elements)
+                Ecran.MAUVAIS_ONGLET -> gererMauvaisOnglet(elements) 
                 Ecran.INSTAGRAM_PROFILE -> gererInstagramProfile(elements)
                 Ecran.INSTAGRAM_POST -> gererInstagramPost(elements)
                 Ecran.UNKNOWN -> gererUnknown(paquet, elements)
@@ -183,7 +187,27 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
             if (aTacheSuiv && !aCommencer) return Ecran.TASK_NEXT_POPUP
             if (aOuvrir) return Ecran.LINK_POPUP
             if (aCommencer) return Ecran.TASK_POPUP
-            if (aListe) return Ecran.TASK_LIST
+
+            // === TASK_LIST avec tâches ===
+            val aMarkerTaches = texts.any { t ->
+                t.contains("tri les mieux payées") ||
+                t.contains("associer un compte")
+            }
+            if (aListe) {
+                return if (aMarkerTaches) Ecran.TASK_LIST else Ecran.MAUVAIS_ONGLET
+            }
+
+            // === TASK_LIST vide : bannière "Surf Sites d'annonceurs" + header PR Tâches ===
+            val aAdBanner = texts.any { t -> t.contains("sites d'annonceurs") }
+            val aPRTaches = texts.any { t -> t == "pr tâches" }
+            if (aPRTaches && aAdBanner) return Ecran.TASK_LIST
+
+            // === Fallback : nav links sans marqueur = mauvais onglet ===
+            val aNavLinks = texts.count { t ->
+                t == "accueil" || t == "tâches" || t == "mes tâches" ||
+                t == "portefeuille" || t == "plus"
+            }
+            if (aNavLinks >= 4) return Ecran.MAUVAIS_ONGLET
         }
 
         // 4. Instagram
@@ -208,12 +232,13 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
 
     private fun gererTaskList(elements: List<Element>) {
         val trouves = prefixesTache.flatMap { service.chercherParPrefixe(it) }
+            .filter { !estBlacklistee(it.libelle) }
             .sortedWith(compareBy({ it.zone.centerY() }, { it.zone.centerX() }))
 
         if (trouves.isEmpty()) {
             essais++
             if (essais > 5) {
-                log("Liste vide → actualiser")
+                log("Liste vide ou blacklistée → actualiser")
                 service.actualiserExterne()
                 essais = 0
                 planifier(delaiChargement)
@@ -224,8 +249,10 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
         }
 
         essais = 0
-        if (service.cliquerExterne(trouves[0])) {
-            log("Liste : appui « ${trouves[0].libelle} »")
+        val choisie = trouves[0]
+        tacheEnCoursLabel = choisie.libelle
+        if (service.cliquerExterne(choisie)) {
+            log("Liste : appui « ${choisie.libelle} »")
             actionInstagramFaite = false
             planifier(delaiAppui)
         } else {
@@ -243,31 +270,19 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
         }
 
         val prix = extrairePrix(commencer.libelle)
-
-        // Seuil commentaire (≥ $0.005) → Fermer sans Commencer
-        if (prix >= 0.005) {
-            log("Prix \$${"%.4f".format(prix)} → commentaire probable → fermer")
-            val fermer = elements.firstOrNull {
-                service.normaliserExterne(it.libelle).startsWith("Fermer", ignoreCase = true)
-            }
-            if (fermer != null && service.cliquerExterne(fermer)) {
-                essais = 0
-                planifier(delaiChargement)
-            } else {
-                planifier(intervalleRecherche)
-            }
-            return
-        }
-
-        // Nouvelle tâche valide
         prixTache = prix
+
+        // Plus de skip par prix. On clique Commencer, et detecterEcran identifiera
+        // les vrais commentaires via leurs marqueurs ("Ajouter la capture",
+        // "Vérifier mon commentaire", "Copier le commentaire") qui ne sont visibles
+        // qu'après Commencer → gererCommentairePopup fera l'annulation propre.
 
         val lien = elements.firstOrNull {
             it.libelle.startsWith(prefixeLienInsta, ignoreCase = true)
         }
         val url = lien?.libelle?.lowercase() ?: ""
         estJaima = url.contains("/reel/") || url.contains("/p/") ||
-                   url.contains("/reels/") || url.contains("/tv/")
+                url.contains("/reels/") || url.contains("/tv/")
 
         log("Tâche : « ${commencer.libelle} » (prix: \$${"%.4f".format(prix)}, ${if (estJaima) "like" else "follow"})")
 
@@ -330,6 +345,7 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
         if (verifier != null) {
             derniereVerifierRatioX = service.ratioX(verifier.zone.centerX())
             derniereVerifierRatioY = service.ratioY(verifier.zone.centerY())
+            sauvegarderRatios()  
 
             if (service.cliquerExterne(verifier)) {
                 log("Vérif : « ${verifier.libelle} » (ratio ${"%.3f".format(derniereVerifierRatioX!!)}×${"%.3f".format(derniereVerifierRatioY!!)})")
@@ -454,6 +470,10 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
         }
         if (oui != null && service.cliquerExterne(oui)) {
             log("Annulation confirmée")
+            tacheEnCoursLabel?.let {
+                blacklisterTache(it)
+                log("Tâche blacklistée 60s : $it")
+            }
             essais = 0
             planifier(delaiChargement)
             return
@@ -555,22 +575,30 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
     }
 
     private fun gererUnknown(paquet: String, elements: List<Element>) {
+        // === Si on est encore sur notre propre app, ouvrir Brave immédiatement ===
+        if (paquet == service.packageName) {
+            log("Écran inconnu (own app) → ouvrir Brave direct")
+            service.ouvrirLienDirect(lienBrave)
+            essais = 0
+            planifier(delaiChargement * 2)
+            return
+        }
+
         essais++
 
         val surBrave = paquet.contains("brave", ignoreCase = true)
-        val chromeSeul = elements.size < 15
         val ratioValide = derniereVerifierRatioX != null &&
                 derniereVerifierRatioY != null &&
                 derniereVerifierRatioY!! in 0.75f..0.92f &&
                 derniereVerifierRatioX!! in 0.40f..0.60f
 
-        // === MÊME logique de clic à l'aveugle que dans gererVerifPopup ===
-        // Déclenchée si on vient de faire Suivre/like, sur Brave, WebView muette,
-        // ratio valide, ET après exactement 3 essais (1.5s) — comme avant le refactor.
-        if (enAttenteDeVerif && surBrave && chromeSeul && ratioValide && essais == 3) {
+        // === Clic à l'aveugle : essais==3 (1.5s), SANS chromeSeul ===
+        // On vient de faire Suivre/like → le popup est là, on tape à sa position
+        // même si la WebView ne l'expose pas encore
+        if (enAttenteDeVerif && surBrave && ratioValide && (essais == 3 || essais == 6 || essais == 9)) {
             val x = service.pixelDepuisRatioX(derniereVerifierRatioX!!)
             val y = service.pixelDepuisRatioY(derniereVerifierRatioY!!)
-            log("Écran inconnu : clic à l'aveugle [$x, $y] (ratio ${"%.3f".format(derniereVerifierRatioX!!)}×${"%.3f".format(derniereVerifierRatioY!!)})")
+            log("Écran inconnu : clic à l'aveugle #$essais [$x, $y] (ratio ${"%.3f".format(derniereVerifierRatioX!!)}×${"%.3f".format(derniereVerifierRatioY!!)})")
             service.toucherPoint(x, y)
             totalTaches++
             totalGains += prixTache
@@ -581,18 +609,15 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
             return
         }
 
-        // === Rechargement : utiliser actualiserExterne (scroll) au lieu d'ouvrirLienDirect ===
-        // ouvrirLienDirect ne recharge RIEN si Brave est déjà au premier plan
-        // (juste un focus). Le scroll force un vrai reload de la page.
-        if (essais > 10) {
+        if (essais > 20) {
             if (surBrave) {
                 log("Écran inconnu (Brave) → actualiser (scroll)")
-                service.actualiserExterne()       // ← VRAI rechargement
+                service.actualiserExterne()
             } else {
                 log("Écran inconnu ($paquet) → recharger")
                 service.ouvrirLienDirect(lienBrave)
             }
-            enAttenteDeVerif = false              // ← on abandonne l'attente
+            enAttenteDeVerif = false
             essais = 0
             planifier(delaiChargement * 2)
         } else {
@@ -600,10 +625,73 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
         }
     }
 
+    private fun gererMauvaisOnglet(elements: List<Element>) {
+        val tachesLink = elements.firstOrNull { e ->
+            service.normaliserExterne(e.libelle).equals("Tâches", ignoreCase = true)
+        }
+
+        // 1) Essayer le clic sur le nav link "Tâches" jusqu'à 3 fois
+        if (tachesLink != null && essais < 3) {
+            log("Mauvais onglet → clic « Tâches » (${essais + 1}/3)")
+            if (service.cliquerExterne(tachesLink)) {
+                essais++
+                planifier(delaiChargement)
+                return
+            }
+        }
+
+        // 2) Fallback : URL direct (après 3 échecs de clic)
+        essais++
+        if (essais > 5) {
+            log("Toujours mauvais onglet → URL direct")
+            service.ouvrirLienDirect(lienBrave)
+            essais = 0
+            planifier(delaiChargement * 2)
+            return
+        }
+        planifier(delaiChargement)
+    }
+
+    private fun estBlacklistee(label: String): Boolean {
+        val skip = tacheSkipLabel ?: return false
+        if (System.currentTimeMillis() > tacheSkipExpire) {
+            tacheSkipLabel = null
+            return false
+        }
+        return label == skip
+    }
+
+    private fun blacklisterTache(label: String) {
+        tacheSkipLabel = label
+        tacheSkipExpire = System.currentTimeMillis() + 60_000
+    }
+
     // ==================== UTILITAIRES ====================
     private fun extrairePrix(texte: String): Double {
         val match = Regex("\\$([0-9]+\\.?[0-9]*)").find(texte)
         return match?.groupValues?.get(1)?.toDoubleOrNull() ?: 0.0
+    }
+
+    private fun sauvegarderRatios() {
+        service.getSharedPreferences("pr_auto", android.content.Context.MODE_PRIVATE)
+            .edit()
+            .putFloat("ratio_verif_x", derniereVerifierRatioX ?: 0f)
+            .putFloat("ratio_verif_y", derniereVerifierRatioY ?: 0f)
+            .apply()
+    }
+
+    private fun chargerRatios() {
+        val prefs = service.getSharedPreferences("pr_auto", android.content.Context.MODE_PRIVATE)
+        // Valeurs par défaut = ratios observés sur ton téléphone (0.499 × 0.903)
+        // → utilisables dès le 1er cycle. Si le layout diffère sur un autre téléphone,
+        //   le blind click ratera, mais le popup Vérifier sera détecté normalement
+        //   et écrasera les ratios par les bons.
+        val x = prefs.getFloat("ratio_verif_x", 0.499f)
+        val y = prefs.getFloat("ratio_verif_y", 0.903f)
+        if (x > 0f && y > 0f) {
+            derniereVerifierRatioX = x
+            derniereVerifierRatioY = y
+        }
     }
 
     private fun planifier(delai: Long) {
