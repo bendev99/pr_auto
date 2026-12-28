@@ -53,6 +53,8 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
         CHERCHER_TACHE,
         POPUP_TACHE,
         CHOISIR_LIEN,
+        ANNULER_COMMENTAIRE,
+        CONFIRMER_ANNULATION,
         INSTAGRAM,
         VERIF_INSTAGRAM,
         RETOUR_BRAVE,
@@ -104,9 +106,9 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
 
     fun arreter() {
         estEnCours = false
-        FenetreFlottanteService.synchroniserEtatExterne()   // ← NEW
+        FenetreFlottanteService.synchroniserEtatExterne()
         minuteur.removeCallbacks(executeur)
-        log("Séquence arrêtée — Tâches: $totalTaches, Gains: \$${"%.4f".format(totalGains)}")
+        log("Séquence arrêtée [état=$etat, essais=$essais] — Tâches: $totalTaches, Gains: \$${"%.4f".format(totalGains)}")
     }
 
     companion object {
@@ -123,6 +125,8 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
                 Etat.CHERCHER_TACHE -> chercherTache()
                 Etat.POPUP_TACHE -> popupTache()
                 Etat.CHOISIR_LIEN -> choisirLien()
+                Etat.ANNULER_COMMENTAIRE -> annulerCommentaire()
+                Etat.CONFIRMER_ANNULATION -> confirmerAnnulation() 
                 Etat.INSTAGRAM -> instagram()
                 Etat.VERIF_INSTAGRAM -> verifInstagram()
                 Etat.RETOUR_BRAVE -> retourBrave()
@@ -209,7 +213,23 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
 
         when {
             commencer != null -> {
-                prixTache = extrairePrix(commencer.libelle)
+                val prix = extrairePrix(commencer.libelle)
+
+                // Les commentaires coûtent ≥ $0.0035 (souvent ~$0.0057).
+                // Les abonnements/likes observés : $0.001 à $0.0043.
+                if (prix >= 0.005) {
+                    log("Étape 3 : prix \$${"%.4f".format(prix)} → commentaire → annulation")
+                    if (service.cliquerExterne(commencer)) {
+                        etat = Etat.ANNULER_COMMENTAIRE
+                        essais = 0
+                        planifier(delaiAppui)
+                    } else {
+                        arreter()
+                    }
+                    return
+                }
+
+                prixTache = prix
                 log("Étape 3 : « ${commencer.libelle} » (prix: \$${"%.4f".format(prixTache)})")
                 if (service.cliquerExterne(commencer)) {
                     etat = Etat.CHOISIR_LIEN
@@ -246,6 +266,11 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
     // --- ÉTAPE 4 ---
     private fun choisirLien() {
         val (_, elements) = service.lireEcranExterne()
+        if (estTacheCommentaire(elements)) {
+            log("Étape 4 : commentaire détecté (marqueurs) → annulation")
+            annulerCommentaire()
+            return
+        }
 
         val ouvrir = elements.firstOrNull {
             service.normaliserExterne(it.libelle).startsWith(nomOuvrirInsta, ignoreCase = true)
@@ -658,6 +683,82 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
         val regex = Regex("\\$([0-9]+\\.?[0-9]*)")
         val match = regex.find(texte)
         return match?.groupValues?.get(1)?.toDoubleOrNull() ?: 0.0
+    }
+
+    /** Détecte un popup commentaire via ses marqueurs uniques. */
+    private fun estTacheCommentaire(elements: List<Element>): Boolean {
+        val marqueurs = listOf(
+            "ajouter la capture",
+            "ajouter capture",
+            "ajouter une capture",
+            "vérifier mon commentaire",
+            "verifier mon commentaire",
+            "copier le commentaire",
+            "copier le texte"
+        )
+        return elements.any { e ->
+            val lib = service.normaliserExterne(e.libelle).lowercase()
+            marqueurs.any { m -> lib.contains(m) }
+        }
+    }
+
+    /** Clique « Annuler la tâche » puis attend la confirmation. */
+    private fun annulerCommentaire() {
+        val elements = service.lireEcranExterne().second
+        val annuler = elements.firstOrNull {
+            service.normaliserExterne(it.libelle).startsWith("Annuler la tâche", ignoreCase = true)
+        }
+        if (annuler != null) {
+            if (service.cliquerExterne(annuler)) {
+                log("Étape 3bis : clic « Annuler la tâche »")
+                etat = Etat.CONFIRMER_ANNULATION
+                essais = 0
+                planifier(700L)
+                return
+            }
+        }
+        essais++
+        if (essais > 12) {
+            log("Étape 3bis : « Annuler la tâche » introuvable → back")
+            service.performGlobalActionBack()
+            etat = Etat.CHERCHER_TACHE
+            essais = 0
+            planifier(delaiChargement)
+            return
+        }
+        planifier(300L)
+    }
+
+    /** Confirme l'annulation via « Oui, annuler ». */
+    private fun confirmerAnnulation() {
+        val elements = service.lireEcranExterne().second
+        val oui = elements.firstOrNull { e ->
+            val lib = service.normaliserExterne(e.libelle).lowercase()
+            lib.startsWith("oui, annuler") ||
+            lib.startsWith("oui annuler") ||
+            lib == "oui" ||
+            lib.startsWith("confirmer l'annulation") ||
+            lib.startsWith("confirmer la tâche") ||
+            lib == "confirmer"
+        }
+        if (oui != null) {
+            if (service.cliquerExterne(oui)) {
+                log("Étape 3bis : clic « ${oui.libelle} » → annulation confirmée")
+                etat = Etat.CHERCHER_TACHE
+                essais = 0
+                planifier(delaiChargement)
+                return
+            }
+        }
+        essais++
+        if (essais > 12) {
+            log("Étape 3bis : confirmation introuvable → retour liste")
+            etat = Etat.CHERCHER_TACHE
+            essais = 0
+            planifier(delaiChargement)
+            return
+        }
+        planifier(300L)
     }
 
     private fun planifier(delai: Long) {
