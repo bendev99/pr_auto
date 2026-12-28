@@ -78,6 +78,9 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
     private var enAttenteDeVerif = false
     private var dernierEcran = Ecran.UNKNOWN
 
+    private var transitionDebut: Long = 0L
+    private val delaiTransition = 1200L  // temps d'animation du popup
+
     private val minuteur = Handler(Looper.getMainLooper())
     private val executeur = Runnable { avancer() }
 
@@ -132,6 +135,12 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
                 dernierEcran = ecran
             }
 
+            // === NOUVEAU : pendant la transition, ne pas agir sur la page sous-jacente ===
+            if (enTransition() && ecran in setOf(Ecran.TASK_LIST, Ecran.UNKNOWN, Ecran.MAUVAIS_ONGLET, Ecran.TASK_NEXT_POPUP)) {
+                planifier(intervalleRecherche)
+                return
+            }
+
             when (ecran) {
                 Ecran.TASK_LIST -> gererTaskList(elements)
                 Ecran.TASK_POPUP -> gererTaskPopup(elements)
@@ -156,14 +165,13 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
     private fun detecterEcran(paquet: String, elements: List<Element>): Ecran {
         val texts = elements.map { service.normaliserExterne(it.libelle).lowercase() }
 
-        // 0. Tâche déjà en cours (popup qui bloque toute nouvelle prise)
-        if (texts.any { t -> t.contains("ouvrir l'autre tâche") } ||
-            texts.any { t -> t.contains("tache en cours") && t.contains("abonnement") } ||
-            texts.any { t -> t.contains("tache en cours") && t.contains("aime") } ||
-            texts.any { t -> t.contains("tache en cours") && t.contains("commentaire") }
-        ) {
-            return Ecran.TACHE_EN_COURS
+        // 0. Tâche déjà en cours
+        val aTacheEnCours = texts.any { t ->
+            t.contains("tâche en cours") || t.contains("tache en cours")
         }
+        if (aTacheEnCours || texts.any { t -> t.contains("ouvrir l'autre tâche") }) {
+            return Ecran.TACHE_EN_COURS
+        }   
 
         // 1. Confirmation d'annulation (le plus spécifique)
         if (texts.any { t -> marqueursAnnulation.any { m -> t.startsWith(m) } }) {
@@ -305,6 +313,7 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
         log("Tâche : « ${commencer.libelle} » (prix: \$${"%.4f".format(prix)}, ${if (estJaima) "like" else "follow"})")
 
         if (service.cliquerExterne(commencer)) {
+            transitionDebut = System.currentTimeMillis()
             commencerTentatives++
             if (commencerTentatives > 5) {
                 log("Trop de « Commencer » sans progression ($commencerTentatives) → blacklister + actualiser")
@@ -321,7 +330,7 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
         }
     }
 
-    private fun gererTaskNextPopup(elements: List<Element>) {
+    private fun gererTaskNextPopup(elements: List<Element>) {        
         val btn = elements.firstOrNull {
             service.normaliserExterne(it.libelle).startsWith(nomTacheSuivante, ignoreCase = true)
         }
@@ -330,6 +339,7 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
             return
         }
         if (service.cliquerExterne(btn)) {
+            transitionDebut = System.currentTimeMillis()
             log("Tâche suivante cliquée")
             actionInstagramFaite = false
             planifier(delaiAppui)
@@ -374,6 +384,7 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
         if (ouvrir != null) {
             log("Lien popup : « $nomOuvrirInsta »")
             if (service.cliquerExterne(ouvrir)) {
+                transitionDebut = System.currentTimeMillis()
                 planifier(delaiOuvertureApp)
                 return
             }
@@ -445,6 +456,7 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
             sauvegarderRatios()  
 
             if (service.cliquerExterne(verifier)) {
+                transitionDebut = System.currentTimeMillis()
                 log("Vérif : « ${verifier.libelle} » (ratio ${"%.3f".format(derniereVerifierRatioX!!)}×${"%.3f".format(derniereVerifierRatioY!!)})")
                 Statistiques.ajouterValide(estJaima, prixTache)
                 FenetreFlottanteService.mettreAJourStats()
@@ -855,6 +867,9 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
     private fun planifier(delai: Long) {
         minuteur.postDelayed(executeur, delai)
     }
+
+    private fun enTransition(): Boolean =
+        System.currentTimeMillis() - transitionDebut < delaiTransition   
 
     private fun log(msg: String) {
         Log.d("pr_auto", "[SeqAuto] $msg")
