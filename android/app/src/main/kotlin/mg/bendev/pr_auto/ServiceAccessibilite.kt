@@ -89,8 +89,10 @@ class ServiceAccessibilite : AccessibilityService() {
             return true
         }
 
-        fun lancerSequenceAutomatisee() {
-            instance?.lancerSeqAuto()
+        fun lancerSequenceAutomatisee(): Boolean {
+            val inst = instance ?: return false
+            inst.lancerSeqAuto()
+            return true
         }
 
         fun arreterSequenceAutomatisee() {
@@ -250,26 +252,25 @@ class ServiceAccessibilite : AccessibilityService() {
      */
     fun doubleTapCentre() {
         val ecran = resources.displayMetrics
-        val x = (ecran.widthPixels / 2).toFloat()
-        val y = (ecran.heightPixels / 2).toFloat()
+        doubleTapAt(ecran.widthPixels / 2, ecran.heightPixels / 2)
+    }
 
-        // Premier tap
-        val chemin1 = Path().apply { moveTo(x, y) }
+    fun doubleTapAt(x: Int, y: Int) {
+        val chemin1 = Path().apply { moveTo(x.toFloat(), y.toFloat()) }
         val geste1 = GestureDescription.Builder()
             .addStroke(GestureDescription.StrokeDescription(chemin1, 0, 50))
             .build()
         dispatchGesture(geste1, null, null)
 
-        // Second tap (200ms après)
         Handler(Looper.getMainLooper()).postDelayed({
-            val chemin2 = Path().apply { moveTo(x, y) }
+            val chemin2 = Path().apply { moveTo(x.toFloat(), y.toFloat()) }
             val geste2 = GestureDescription.Builder()
                 .addStroke(GestureDescription.StrokeDescription(chemin2, 0, 50))
                 .build()
             dispatchGesture(geste2, null, null)
-            journaliser("Double tap effectué [$x.toInt(), $y.toInt()]")
+            journaliser("Double tap effectué [$x, $y]")
         }, 200)
-    }  
+    } 
     
     fun ratioX(px: Int): Float {
         val w = resources.displayMetrics.widthPixels

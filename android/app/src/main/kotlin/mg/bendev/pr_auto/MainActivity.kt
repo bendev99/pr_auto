@@ -11,8 +11,12 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        JournalFichier.initialiser(applicationContext)
-        Statistiques.initialiser(applicationContext)
+        try {
+            JournalFichier.initialiser(applicationContext)
+            Statistiques.initialiser(applicationContext)
+        } catch (e: Exception) {
+            android.util.Log.e("pr_auto", "Init error: ${e.message}")
+        }
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -49,8 +53,14 @@ class MainActivity : FlutterActivity() {
                     result.success("Active pr_auto, puis reviens")
                 }
                 "lancerAuto" -> {
-                    ServiceAccessibilite.lancerSequenceAutomatisee()
-                    result.success(null)
+                    val ok = ServiceAccessibilite.lancerSequenceAutomatisee()
+                    if (ok) {
+                        result.success(null)
+                    } else {
+                        result.error("NO_SERVICE",
+                            "Service d'accessibilité déconnecté. Active-le dans Paramètres → Accessibilité → PR AUTO.",
+                            null)
+                    }
                 }
                 "arreterAuto" -> {
                     ServiceAccessibilite.arreterSequenceAutomatisee()
@@ -85,6 +95,12 @@ class MainActivity : FlutterActivity() {
                     } else {
                         result.error("NO_FILE", "Pas de fichier journal", null)
                     }
+                }
+                "getHistorique" -> {
+                    result.success(mapOf(
+                        "historique" to Statistiques.lireHistorique(),
+                        "total" to Statistiques.lireTotalCumule()
+                    ))
                 }
                 else -> result.notImplemented()
             }

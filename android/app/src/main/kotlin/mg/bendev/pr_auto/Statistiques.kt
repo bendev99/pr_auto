@@ -13,6 +13,7 @@ import java.util.Locale
  */
 object Statistiques {
     private const val PREFS_NAME = "pr_auto_stats"
+    private const val JOURS_CONSERVATION = 30
     private var prefs: SharedPreferences? = null
     private val formatDate = SimpleDateFormat("yyyy-MM-dd", Locale.US)
 
@@ -25,7 +26,7 @@ object Statistiques {
 
     private fun nettoyerAnciennes() {
         val p = prefs ?: return
-        val cutoff = System.currentTimeMillis() - 7L * 24 * 60 * 60 * 1000
+        val cutoff = System.currentTimeMillis() - JOURS_CONSERVATION.toLong() * 24 * 60 * 60 * 1000
         val dates = p.all.keys
             .filter { it.startsWith("date_") }
             .map { it.removePrefix("date_") }
@@ -113,6 +114,48 @@ object Statistiques {
             "likesGains" to s.likesGains,
             "follows" to s.follows,
             "followsGains" to s.followsGains
+        )
+    }
+
+    fun lireHistorique(): List<Map<String, Any>> {
+        val p = prefs ?: return emptyList()
+        val dates = p.all.keys
+            .filter { it.startsWith("date_") }
+            .map { it.removePrefix("date_") }
+            .sortedDescending()
+
+        return dates.map { d ->
+            mapOf(
+                "date" to d,
+                "valides" to getInt("valides_$d"),
+                "rejetes" to getInt("rejetes_$d"),
+                "total" to getInt("total_$d"),
+                "gains" to getFloat("gains_$d").toDouble(),
+                "likes" to getInt("likes_$d"),
+                "likesGains" to getFloat("likes_gains_$d").toDouble(),
+                "follows" to getInt("follows_$d"),
+                "followsGains" to getFloat("follows_gains_$d").toDouble()
+            )
+        }
+    }
+
+    fun lireTotalCumule(): Map<String, Any> {
+        val hist = lireHistorique()
+        var gains = 0.0
+        var total = 0
+        var likes = 0
+        var follows = 0
+        for (h in hist) {
+            gains += (h["gains"] as? Number)?.toDouble() ?: 0.0
+            total += (h["total"] as? Number)?.toInt() ?: 0
+            likes += (h["likes"] as? Number)?.toInt() ?: 0
+            follows += (h["follows"] as? Number)?.toInt() ?: 0
+        }
+        return mapOf(
+            "gains" to gains,
+            "total" to total,
+            "likes" to likes,
+            "follows" to follows
         )
     }
 }

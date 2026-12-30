@@ -101,6 +101,7 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
     // ==================== LANCEMENT / ARRÊT ====================
     fun lancer() {
         estEnCours = true
+        persisterEtat(true)
         FenetreFlottanteService.synchroniserEtatExterne()
         prixTache = 0.0
         estJaima = false
@@ -117,6 +118,7 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
 
     fun arreter() {
         estEnCours = false
+        persisterEtat(false)
         FenetreFlottanteService.synchroniserEtatExterne()
         minuteur.removeCallbacks(executeur)
         val s = Statistiques.lireAujourdhui()
@@ -205,10 +207,23 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
                 return if (aMarkerTaches) Ecran.TASK_LIST else Ecran.MAUVAIS_ONGLET
             }
 
-            // === TASK_LIST vide : bannière "Surf Sites d'annonceurs" + header PR Tâches ===
-            val aAdBanner = texts.any { t -> t.contains("sites d'annonceurs") }
+            // === TASK_LIST vide : 3 marqueurs possibles (page vide sans tâches) ===
+            // Marqueurs uniques au tab Tâches (absents de Portefeuille, Mes tâches, Accueil) :
+            //   1. "Surf Sites d'annonceurs" (bannière pub)
+            //   2. "Comment fonctionne cette page" (bouton d'aide en haut)
+            //   3. Offres publicitaires : X/MAX/Discord/GitHub/TikTok/YouTube + un nombre
             val aPRTaches = texts.any { t -> t == "pr tâches" }
-            if (aPRTaches && aAdBanner) return Ecran.TASK_LIST
+            val aAdBanner = texts.any { t -> t.contains("sites d'annonceurs") }
+            val aCommentPage = texts.any { t -> t.contains("comment fonctionne cette page") }
+            val aOffres = texts.any { t ->
+                t.startsWith("x ") || t.startsWith("max ") ||
+                t.startsWith("discord ") || t.startsWith("github ") ||
+                t.startsWith("tiktok ") || t.startsWith("youtube ")
+            }
+
+            if (aPRTaches && (aAdBanner || aCommentPage || aOffres)) {
+                return Ecran.TASK_LIST
+            }
 
             // === Fallback : nav links sans marqueur = mauvais onglet ===
             val aNavLinks = texts.count { t ->
@@ -237,6 +252,12 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
     }
 
     // ==================== HANDLERS ====================
+    private fun persisterEtat(enCours: Boolean) {
+        service.getSharedPreferences("pr_auto", android.content.Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean("auto_en_cours", enCours)
+            .apply()
+    }
 
     private fun gererTaskList(elements: List<Element>) {
         val trouves = prefixesTache.flatMap { service.chercherParPrefixe(it) }
@@ -720,11 +741,12 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
             return
         }
 
-        val postCharge = elements.any { e ->
+        // Trouver un compteur (like ou commentaire) pour confirmer que le post est chargé
+        val compteur = elements.firstOrNull { e ->
             Regex("^[0-9]+([.,][0-9]+)?\\s*[KkMm]?$")
                 .matches(service.normaliserExterne(e.libelle).trim())
         }
-        if (!postCharge) {
+        if (compteur == null) {
             essais++
             if (essais > 20) {
                 log("Instagram post : pas chargé après 10s → retour")
@@ -737,8 +759,16 @@ class SequenceAutomatisee(private val service: ServiceAccessibilite) {
             return
         }
 
-        service.doubleTapCentre()
-        log("Instagram post : double tap")
+        // Tap AU-DESSUS du compteur = dans la zone média (photo, vidéo, reel)
+        // Pour les photos carrées/paysage qui ne remplissent pas l'écran,
+        // le centre est souvent sous l'image → double-tap ignoré par Instagram.
+        val metrics = service.resources.displayMetrics
+        val x = metrics.widthPixels / 2
+        val compteurY = compteur.zone.centerY()
+        val y = maxOf(compteurY - 400, metrics.heightPixels / 4)
+
+        log("Instagram post : double tap [$x, $y] (compteurY=$compteurY)")
+        service.doubleTapAt(x, y)
         actionInstagramFaite = true
         essais = 0
         planifier(1500L)

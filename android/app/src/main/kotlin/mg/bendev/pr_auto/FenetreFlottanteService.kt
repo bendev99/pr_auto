@@ -19,6 +19,12 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.os.Build
+import androidx.core.app.NotificationCompat
+
 class FenetreFlottanteService : Service() {
 
     private var gestionnaire: WindowManager? = null
@@ -30,6 +36,11 @@ class FenetreFlottanteService : Service() {
     private var boutonPlayIcon: TextView? = null
     private var pastilleStatut: View? = null
     private val lignes = mutableListOf<String>()
+    private var baselineValides = 0
+    private var baselineTotal = 0
+    private var baselineGains = 0.0
+    private var baselineLikes = 0
+    private var baselineFollows = 0
     private val formatHeure = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
 
     companion object {
@@ -53,11 +64,40 @@ class FenetreFlottanteService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         instance = this
+        demarrerForeground()
         if (vue == null) {
             afficherFenetre()
             synchroniserEtat()
         }
         return START_STICKY
+    }
+
+    private fun demarrerForeground() {
+        val CHANNEL_ID = "pr_auto_foreground"
+        val NOTIF_ID = 1234
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(
+                CHANNEL_ID,
+                "PR AUTO",
+                NotificationManager.IMPORTANCE_LOW
+            ).apply {
+                description = "Automatisation en cours"
+            }
+            val mgr = getSystemService(NotificationManager::class.java)
+            if (mgr.getNotificationChannel(CHANNEL_ID) == null) {
+                mgr.createNotificationChannel(channel)
+            }
+        }
+
+        val notif: Notification = NotificationCompat.Builder(this, CHANNEL_ID)
+            .setContentTitle("PR AUTO")
+            .setContentText("Automatisation en cours")
+            .setSmallIcon(android.R.drawable.ic_menu_manage)
+            .setOngoing(true)
+            .build()
+
+        startForeground(NOTIF_ID, notif)
     }
 
     private fun afficherFenetre() {
@@ -153,7 +193,11 @@ class FenetreFlottanteService : Service() {
             if (SequenceAutomatisee.estEnCours) {
                 ServiceAccessibilite.arreterSequenceAutomatisee()
             } else {
-                ServiceAccessibilite.lancerSequenceAutomatisee()
+                val ok = ServiceAccessibilite.lancerSequenceAutomatisee()
+                if (!ok) {
+                    lignes.add("[${formatHeure.format(Date())}] ⚠️ Service d'accessibilité déconnecté")
+                    texteLogs?.post { texteLogs?.text = lignes.joinToString("\n") }
+                }
             }
             synchroniserEtat()
         }
@@ -166,8 +210,10 @@ class FenetreFlottanteService : Service() {
         val btnVider = creerBoutonRonde("🗑", 0xFFFF9800.toInt(), tailleBtn) {
             lignes.clear()
             texteLogs?.post {
-                texteLogs?.text = "(logs vidés)"
+                texteLogs?.text = "(logs vidés — compteur fenêtre remis à zéro)"
             }
+            resetBaseline()
+            rafraichirStats()
         }
 
         val btnFermer = creerBoutonRonde("✕", 0xFF616161.toInt(), tailleBtn) {
@@ -272,9 +318,22 @@ class FenetreFlottanteService : Service() {
 
     private fun rafraichirStats() {
         val s = Statistiques.lireAujourdhui()
-        texteGains?.text = "Taches ${s.total} : \$${"%.4f".format(s.gains)}"
-        texteLikes?.text = s.likes.toString()
-        texteFollows?.text = s.follows.toString()
+        val dTotal = (s.total - baselineTotal).coerceAtLeast(0)
+        val dGains = (s.gains - baselineGains).coerceAtLeast(0.0)
+        val dLikes = (s.likes - baselineLikes).coerceAtLeast(0)
+        val dFollows = (s.follows - baselineFollows).coerceAtLeast(0)
+        texteGains?.text = "Taches $dTotal : \$${"%.4f".format(dGains)}"
+        texteLikes?.text = dLikes.toString()
+        texteFollows?.text = dFollows.toString()
+    }
+
+    private fun resetBaseline() {
+        val s = Statistiques.lireAujourdhui()
+        baselineValides = s.valides
+        baselineTotal = s.total
+        baselineGains = s.gains
+        baselineLikes = s.likes
+        baselineFollows = s.follows
     }
 
     private fun synchroniserEtat() {
